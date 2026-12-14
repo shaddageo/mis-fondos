@@ -33,7 +33,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{overflow-x:hidden}
 html,body{margin:0;background:var(--bg);color:var(--ink);
   font:15px/1.45 ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
-body{background:radial-gradient(1200px 500px at 85% -10%,#e9eefc 0%,transparent 60%),radial-gradient(900px 400px at -10% 10%,#fbf3dc 0%,transparent 55%),var(--bg);min-height:100vh}
+body{background:transparent;min-height:100vh}
 button,input,select,textarea{font:inherit;color:inherit}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .app{max-width:1180px;margin:0 auto;padding:18px 18px 120px}
@@ -234,6 +234,7 @@ th{font-size:11px;color:var(--ink-3);font-weight:800;text-transform:uppercase;le
 .fbox .fees label{font-size:11px;font-weight:800;color:var(--ink-2);text-transform:uppercase;letter-spacing:.03em}
 
 /* ===== capa moderna ===== */
+html{background:var(--bg)}
 html.auth,html.auth body{background:#1d47a8}
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
@@ -305,6 +306,37 @@ section:not(.hidden){animation:fadeUp .35s cubic-bezier(.2,.8,.2,1)}
 .pwwrap input{padding-right:52px!important}
 .pwwrap button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--ink-2);font-weight:800;font-size:13px;padding:8px 10px;cursor:pointer}
 .login .secure{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--ink-3);font-size:12px;font-weight:700;margin-top:14px}
+
+/* ===== sin barras de desplazamiento, sin rebote ===== */
+html,body{overscroll-behavior-y:none}
+*{scrollbar-width:none}
+*::-webkit-scrollbar{display:none;width:0;height:0}
+html.auth,html.auth body{overflow:hidden;height:100%}
+
+/* ===== fondo dinámico de la app ===== */
+.bgfx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:var(--bg)}
+.bgfx i{position:absolute;border-radius:50%;will-change:transform}
+.bgfx i:nth-child(1){width:110vmax;height:110vmax;left:-35vmax;top:-60vmax;background:radial-gradient(circle,rgba(47,111,228,.16) 0%,rgba(47,111,228,0) 62%);animation:drift1 26s ease-in-out infinite alternate}
+.bgfx i:nth-child(2){width:95vmax;height:95vmax;right:-45vmax;top:-20vmax;background:radial-gradient(circle,rgba(243,207,114,.26) 0%,rgba(243,207,114,0) 62%);animation:drift2 32s ease-in-out infinite alternate}
+.bgfx i:nth-child(3){width:100vmax;height:100vmax;left:-30vmax;bottom:-65vmax;background:radial-gradient(circle,rgba(14,159,110,.10) 0%,rgba(14,159,110,0) 62%);animation:drift3 38s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(18vmax,14vmax) scale(1.08)}}
+@keyframes drift2{to{transform:translate(-16vmax,22vmax) scale(.92)}}
+@keyframes drift3{to{transform:translate(20vmax,-18vmax) scale(1.1)}}
+
+/* ===== fondo dinámico del login y la carga ===== */
+.login,.splash{overflow:hidden}
+.login{overflow-y:auto;overflow-x:hidden}
+.lbg{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.lbg i{position:absolute;border-radius:50%;will-change:transform}
+.lbg i:nth-child(1){width:90vmax;height:90vmax;right:-40vmax;top:-45vmax;background:radial-gradient(circle,rgba(243,207,114,.42) 0%,rgba(243,207,114,0) 60%);animation:drift2 18s ease-in-out infinite alternate}
+.lbg i:nth-child(2){width:95vmax;height:95vmax;left:-45vmax;bottom:-50vmax;background:radial-gradient(circle,rgba(80,140,255,.55) 0%,rgba(80,140,255,0) 60%);animation:drift3 22s ease-in-out infinite alternate}
+.lbg i:nth-child(3){width:70vmax;height:70vmax;left:10vmax;top:20vmax;background:radial-gradient(circle,rgba(140,110,255,.22) 0%,rgba(140,110,255,0) 60%);animation:drift1 26s ease-in-out infinite alternate}
+.lbg b{position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.10);animation:spin 60s linear infinite}
+.lbg b:nth-of-type(1){width:520px;height:520px;right:-200px;top:-200px;border-width:34px;border-color:rgba(255,255,255,.04)}
+.lbg b:nth-of-type(2){width:360px;height:360px;left:-180px;bottom:8%;border-width:28px;border-color:rgba(255,255,255,.04);animation-direction:reverse}
+.login::before,.login::after{display:none}
+.login>*:not(.lbg),.splash>*:not(.lbg){position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){.bgfx i,.lbg i,.lbg b,.hero::before{animation:none!important}}
 @media (max-width:900px){
   .grid3{grid-template-columns:1fr}
   .span2,.span3{grid-column:auto}
@@ -393,6 +425,7 @@ section:not(.hidden){animation:fadeUp .35s cubic-bezier(.2,.8,.2,1)}
 </style>
 </head>
 <body>
+<div class="bgfx" aria-hidden="true"><i></i><i></i><i></i></div>
 <svg width="0" height="0" style="position:absolute">
   <defs>
     <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></symbol>
@@ -595,8 +628,8 @@ comisión 30
   <button data-tab="cfg"><svg class="i"><use href="#i-gear"/></svg>Ajustes</button>
 </nav>
 <div class="tip" id="tip"></div>
-<div class="splash" id="splash"><div class="slogo"><i></i><i></i><i></i></div><h1>Mis Fondos</h1><p>Tu dinero, claro y en orden</p><div class="spin"></div></div>
-<div class="login" id="login">
+<div class="splash" id="splash"><div class="lbg" aria-hidden="true"><i></i><i></i><i></i><b></b><b></b></div><div class="slogo"><i></i><i></i><i></i></div><h1>Mis Fondos</h1><p>Tu dinero, claro y en orden</p><div class="spin"></div></div>
+<div class="login" id="login"><div class="lbg" aria-hidden="true"><i></i><i></i><i></i><b></b><b></b></div>
   <div class="brandtop"><div class="slogo"><i></i><i></i><i></i></div><h1>Mis Fondos</h1><p>Tu dinero, claro y en orden</p></div>
   <form class="box" onsubmit="event.preventDefault();doLogin()">
   <h2>Bienvenido 👋</h2><p>Entra con tu correo y contraseña</p>
