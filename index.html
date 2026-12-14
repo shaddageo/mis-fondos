@@ -28,6 +28,8 @@
   --r:22px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:hidden}
 html,body{margin:0;background:var(--bg);color:var(--ink);
   font:15px/1.45 ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
 body{background:radial-gradient(1200px 500px at 85% -10%,#e9eefc 0%,transparent 60%),radial-gradient(900px 400px at -10% 10%,#fbf3dc 0%,transparent 55%),var(--bg);min-height:100vh}
@@ -234,17 +236,64 @@ th{font-size:11px;color:var(--ink-3);font-weight:800;text-transform:uppercase;le
   .span2,.span3{grid-column:auto}
 }
 @media (max-width:600px){
-  .app{padding:12px 12px 120px}
-  .hero{padding:20px;border-radius:24px}
-  .hero h1{font-size:28px}
-  .hero .big .val{font-size:34px}
-  .row2{grid-template-columns:1fr}
-  nav.bottom button{width:50px;font-size:9px}
-  nav.bottom .plus{width:52px;height:52px;margin:0 2px}
-  .overlay{align-items:flex-end;padding:0}
-  .modal{border-radius:28px 28px 0 0;max-height:92vh}
-  .hide-sm{display:none}
+  /* iPhone: letra 16px en campos para que Safari no haga zoom al escribir */
+  input,select,textarea{font-size:16px!important}
+  .app{padding:max(10px,env(safe-area-inset-top)) 12px calc(110px + env(safe-area-inset-bottom))}
+  .grid3,.ownergrid,.accts{gap:12px}
+  .card{padding:16px;border-radius:20px}
+  .topbar{position:sticky;top:0;z-index:50;margin:0 -12px 12px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));
+    background:rgba(242,245,251,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .hide-sm{display:none!important}
+  .brand{white-space:nowrap;font-size:16px}
+  .sync{padding:5px 9px;font-size:11px}
+  .hero{padding:20px 18px;border-radius:24px}
+  .hero h1{font-size:26px}
+  .hero .big{margin-top:14px}
+  .hero .big .val{font-size:clamp(28px,9vw,36px)}
+  .hero .chips{gap:6px;margin-top:12px}
+  .hero .chip{font-size:12px;padding:5px 10px}
+  #chRing{max-width:210px;margin:0 auto}
+  .quick{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:12px 6px}
+  .qa{min-width:0;font-size:11px;gap:5px}
+  .qa .c{width:46px;height:46px}
+  .qa .c svg{width:20px;height:20px}
+  .ocard .val{font-size:26px;margin:10px 0 2px}
+  .filters{flex-direction:column;align-items:stretch;gap:8px}
+  .seg{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;max-width:100%}
+  .seg::-webkit-scrollbar{display:none}
+  .seg button{flex:none;padding:8px 12px}
+  .earn .big{font-size:30px}
+  .earn .mini{gap:6px}.earn .mini div{padding:8px}
+  .toolbar input{min-width:0;flex:1 1 100%}
+  .toolbar select{flex:1 1 calc(50% - 4px);min-width:0}
+  .mi{padding:10px 2px;gap:10px}
+  .mi .ic{width:38px;height:38px;border-radius:12px}
   .pagehead h1{font-size:26px}
+  .bankcard .bal{font-size:20px}
+  nav.bottom{width:calc(100% - 20px);max-width:420px;justify-content:space-between;padding:6px;bottom:max(10px,env(safe-area-inset-bottom))}
+  nav.bottom button{width:auto;flex:1;min-width:0;height:50px;font-size:10px}
+  nav.bottom .plus{flex:none;width:52px;height:52px;margin:0 2px}
+  .overlay{align-items:flex-end;padding:0}
+  .modal{border-radius:26px 26px 0 0;max-height:94vh;max-height:94dvh;padding:18px 16px 0;display:flex;flex-direction:column}
+  .modal>*{flex-shrink:0}
+  .modal h3{font-size:19px}
+  .modal::before{content:"";display:block;width:40px;height:5px;border-radius:9px;background:var(--line);margin:-6px auto 12px;flex:none}
+  .modal .foot{position:sticky;bottom:0;background:var(--surface);margin:12px -16px 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+  .modal .foot .btn{padding:12px 16px}
+  .amountin{font-size:30px!important}
+  .typeseg{gap:6px}
+  .typeseg button{font-size:11px;padding:8px 2px;border-radius:16px}
+  .typeseg button .c{width:36px;height:36px}
+  .login{padding:16px}
+  .login .box{padding:24px 20px}
+  .tablewrap{margin:0 -16px;padding:0 16px}
+  .tip{max-width:calc(100vw - 24px)}
+}
+@media (max-width:370px){
+  .hero h1{font-size:23px}
+  .qa{font-size:10px}.qa .c{width:42px;height:42px}
+  nav.bottom button{font-size:9px}
+  .row2{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -448,7 +497,7 @@ comisión 30
   <button class="plus" onclick="openMov()" title="Nuevo movimiento"><svg class="i"><use href="#i-plus"/></svg></button>
   <button data-tab="accts"><svg class="i"><use href="#i-bank"/></svg>Cuentas</button>
   <button data-tab="notes"><svg class="i"><use href="#i-note"/></svg>Notas</button>
-  <button data-tab="cfg" class="hide-sm"><svg class="i"><use href="#i-gear"/></svg>Ajustes</button>
+  <button data-tab="cfg"><svg class="i"><use href="#i-gear"/></svg>Ajustes</button>
 </nav>
 <div class="tip" id="tip"></div>
 <div class="login" id="login"><form class="box" onsubmit="event.preventDefault();doLogin()">
@@ -608,6 +657,8 @@ const tip=$('#tip');
 function showTip(ev,html){tip.innerHTML=html;tip.style.display='block';const pad=14;let x=ev.clientX+pad,y=ev.clientY+pad;const r=tip.getBoundingClientRect();
   if(x+r.width>innerWidth-8)x=ev.clientX-r.width-pad;if(y+r.height>innerHeight-8)y=ev.clientY-r.height-pad;tip.style.left=x+'px';tip.style.top=y+'px';}
 function hideTip(){tip.style.display='none';}
+addEventListener('scroll',hideTip,{passive:true});
+document.addEventListener('touchstart',e=>{if(!e.target.closest('.chart'))hideTip();},{passive:true});
 const tipRow=(color,label,val)=>`<div class="r"><span style="display:inline-flex;gap:6px;align-items:center">${color?`<i class="dot" style="background:${color}"></i>`:''}${esc(label)}</span><b>${val}</b></div>`;
 function svgEl(w,h){return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img">`;}
 function niceMax(v){if(v<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(v)));const n=v/p;return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p;}
@@ -687,7 +738,7 @@ function chartEarn(pm){
   const el=$('#chEarn');const g={};pm.forEach(m=>{const e=earningOf(m);if(e>0){const k=m.date.slice(0,7);g[k]=(g[k]||0)+e;}});
   const keys=Object.keys(g).sort().slice(-12);
   if(!keys.length){el.innerHTML='<div class="empty">Aún no hay comisiones en el período</div>';return;}
-  const W=el.clientWidth||500,H=220,L=50,R=6,T=22,B=26,pw=W-L-R,ph=H-T-B;
+  const W=(el.clientWidth||Math.min(500,innerWidth-60)),H=220,L=50,R=6,T=22,B=26,pw=W-L-R,ph=H-T-B;
   const mx=Math.max(...keys.map(k=>g[k])),top=niceMax(mx),slot=pw/keys.length,bw=Math.min(40,slot-14),Y=v=>T+(1-v/top)*ph;
   let s=svgEl(W,H);
   for(let i=0;i<=4;i++){const v=top*i/4;s+=`<line x1="${L}" x2="${L+pw}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--ink-3)">${fmtShort(v)}</text>`;}
@@ -720,7 +771,7 @@ function chartRing(per,total){
 /* Barras apiladas por cuenta */
 function chartAccounts(accts,bal){
   const el=$('#chAcct');if(!accts.length){el.innerHTML='<div class="empty">Agrega una cuenta</div>';return;}
-  const W=el.clientWidth||500,rowH=30,gap=16,labW=Math.min(120,W*0.28),top=4,H=top+accts.length*(rowH+gap)+16;
+  const W=(el.clientWidth||Math.min(500,innerWidth-60)),rowH=30,gap=16,labW=Math.min(120,W*0.28),top=4,H=top+accts.length*(rowH+gap)+16;
   const ord=[...friends(),...DB.owners.filter(o=>o.id==='yo')];
   let maxP=0,maxN=0;accts.forEach(a=>{let p=0,n=0;ord.forEach(o=>{const v=bal[a.id]?.[o.id]||0;v>0?p+=v:n+=v;});maxP=Math.max(maxP,p);maxN=Math.min(maxN,n);});
   if(maxP===0&&maxN===0){el.innerHTML='<div class="empty">Sin saldos todavía</div>';return;}
@@ -753,7 +804,7 @@ function chartLine(start){
   const t=todayISO();if(!pts.length)pts.push({date:start||t,v:{...run}});
   if(pts[pts.length-1].date<t)pts.push({date:t,v:{...run}});
   if(pts.length===1)pts.unshift({date:pts[0].date,v:Object.fromEntries(ord.map(o=>[o.id,0]))});
-  const W=el.clientWidth||500,H=250,L=50,R=64,T=10,B=26,pw=W-L-R,ph=H-T-B;
+  const W=(el.clientWidth||Math.min(500,innerWidth-60)),H=250,L=50,R=64,T=10,B=26,pw=W-L-R,ph=H-T-B;
   const tt=d=>new Date(d+'T12:00:00').getTime(),t0=tt(pts[0].date),t1=Math.max(tt(pts[pts.length-1].date),t0+864e5);
   let mx=0,mn=0;pts.forEach(p=>ord.forEach(o=>{mx=Math.max(mx,p.v[o.id]||0);mn=Math.min(mn,p.v[o.id]||0);}));
   const top=niceMax(mx),bot=mn<0?-niceMax(-mn):0;
@@ -787,7 +838,7 @@ function chartMonths(pm){
   pm.forEach(m=>{if(m.type!=='entrada'&&m.type!=='salida')return;const k=m.date.slice(0,7);g[k]=g[k]||{in:0,out:0};g[k][m.type==='entrada'?'in':'out']+=+m.amount;});
   const keys=Object.keys(g).sort().slice(-12);
   if(!keys.length){el.innerHTML='<div class="empty">Sin entradas ni salidas en el período</div>';return;}
-  const W=el.clientWidth||500,H=240,L=50,R=6,T=18,B=26,pw=W-L-R,ph=H-T-B;
+  const W=(el.clientWidth||Math.min(500,innerWidth-60)),H=240,L=50,R=6,T=18,B=26,pw=W-L-R,ph=H-T-B;
   const top=niceMax(Math.max(...keys.map(k=>Math.max(g[k].in,g[k].out))));
   const slot=pw/keys.length,bw=Math.min(26,(slot-12)/2),Y=v=>T+(1-v/top)*ph;
   let s=svgEl(W,H);
@@ -809,7 +860,7 @@ function chartBars(sel,list,keyFn,color,emptyMsg,maxRows){
   let rows=Object.entries(g).sort((a,b)=>b[1]-a[1]);
   if(maxRows&&rows.length>maxRows){const rest=rows.slice(maxRows-1);rows=rows.slice(0,maxRows-1);rows.push(['Otros ('+rest.length+')',rest.reduce((s,r)=>s+r[1],0)]);n['Otros ('+rest.length+')']=rest.reduce((s,r)=>s+n[r[0]],0);}
   if(!rows.length){el.innerHTML=`<div class="empty">${emptyMsg}</div>`;return;}
-  const tot=rows.reduce((s,r)=>s+r[1],0),W=el.clientWidth||400,rowH=24,gap=14,labW=Math.min(130,W*.34),valW=Math.min(120,W*.3),H=rows.length*(rowH+gap);
+  const tot=rows.reduce((s,r)=>s+r[1],0),W=(el.clientWidth||Math.min(400,innerWidth-60)),rowH=24,gap=14,labW=Math.min(130,W*.34),valW=Math.min(120,W*.3),H=rows.length*(rowH+gap);
   const pw=W-labW-valW,mx=rows[0][1];let s=svgEl(W,H);
   rows.forEach(([k,v],i)=>{const y=i*(rowH+gap),w=Math.max(3,v/mx*pw),r=Math.min(6,w/2);
     s+=`<text x="0" y="${y+rowH/2+5}" font-size="13" font-weight="700" fill="var(--ink)">${esc(k.length>16?k.slice(0,15)+'…':k)}</text>`;
