@@ -388,7 +388,8 @@ html.auth,html.auth body{overflow:hidden;height:100%}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .split>div{background:var(--surface-2);border-radius:18px;padding:14px}
 .split .t{font-weight:800;margin-bottom:6px}
-.split .r{display:flex;justify-content:space-between;font-size:13px;padding:3px 0}
+.split .r{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0}
+.split .r span{color:var(--ink-2)}
 .split .r b{font-variant-numeric:tabular-nums}
 .catrow{display:grid;grid-template-columns:52px minmax(0,1fr) 118px 40px;gap:8px;align-items:center;margin-bottom:8px}
 .catrow input{padding:11px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);width:100%;min-width:0}
@@ -477,7 +478,10 @@ html.auth,html.auth body{overflow:hidden;height:100%}
 .fxr span{display:block;font-size:11px;color:var(--ink-2)}
 .fxr.sel{border-color:var(--gold);background:linear-gradient(135deg,#fff8e4,#fff);box-shadow:0 8px 20px rgba(217,164,0,.18)}
 .fxr .ok{position:absolute;top:10px;right:10px;width:20px;height:20px;border-radius:50%;background:var(--gold);color:var(--navy);font-style:normal;font-size:12px;font-weight:900;display:grid;place-items:center;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
-.fxr.info{background:var(--surface)}
+.fxr .ok{opacity:0;transform:scale(.4);transition:opacity .2s,transform .25s cubic-bezier(.2,1.6,.4,1);animation:none}
+.fxr.sel .ok{opacity:1;transform:none}
+.fxload{display:inline-block;width:70%;height:18px;border-radius:8px;background:linear-gradient(90deg,#e6ebf5,#f4f6fb,#e6ebf5);background-size:200% 100%;animation:shim 1.2s linear infinite;vertical-align:middle}
+@keyframes shim{to{background-position:-200% 0}}
 .fxr:active{transform:scale(.97)}
 @keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
 .fxmine{grid-column:1/-1;display:flex;gap:8px;align-items:center;border:1.5px dashed var(--line);border-radius:16px;padding:6px 6px 6px 6px;transition:border-color .2s,background .2s}
@@ -599,7 +603,22 @@ body.no-friend .ownergrid{grid-template-columns:1fr}
   .login .brandtop{margin-top:auto}
   .login .box{max-width:none;border-radius:30px 30px 0 0;padding:26px 22px calc(26px + env(safe-area-inset-bottom));animation:sheetUp .5s .15s cubic-bezier(.2,.8,.2,1) both}
   .login .brandtop{padding-top:env(safe-area-inset-top)}
+  /* iPhone: todo del mismo ancho, sin huecos */
+  .cols{align-items:stretch}
+  .cols .card,.grid3>.card{width:100%;box-sizing:border-box}
+  .split{gap:8px}.split>div{padding:12px}
+  /* Bordes de Safari: que el fondo siga por debajo de las barras */
+  .login{overflow:visible;overscroll-behavior:none;touch-action:none}
+  .login input,.login button{touch-action:manipulation}
+  .login .box{box-shadow:0 -10px 40px rgba(0,0,0,.18),0 200px 0 0 var(--surface)}
+  .login .lbg::before{content:"";position:absolute;left:0;right:0;top:0;height:180px;background:linear-gradient(#1d47a8,rgba(29,71,168,0));z-index:1}
+  .overlay::after{content:"";position:absolute;left:0;right:0;top:100%;height:220px;background:inherit;pointer-events:none}
+  .modal{box-shadow:0 -10px 40px rgba(11,31,75,.18),0 220px 0 0 var(--surface)}
+  .navfade{display:block}
 }
+.navfade{display:none;position:fixed;left:0;right:0;bottom:-220px;height:calc(220px + 92px + env(safe-area-inset-bottom));z-index:55;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(242,245,251,0),rgba(242,245,251,.94) 34%,#f2f5fb 60%)}
+html.auth .navfade{display:none!important}
 </style>
 </head>
 <body>
@@ -835,6 +854,7 @@ comisión 30
   </section>
 </div>
 
+<div class="navfade" aria-hidden="true"></div>
 <nav class="bottom" id="nav">
   <button data-tab="home" class="on"><svg class="i"><use href="#i-home"/></svg>Inicio</button>
   <button data-tab="movs"><svg class="i"><use href="#i-list"/></svg>Historial</button>
@@ -1426,6 +1446,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.o
 addEventListener('scroll',()=>$('.topbar').classList.toggle('scrolled',scrollY>8),{passive:true});
 /* pantalla de carga y colores del iPhone */
 const BOOT=Date.now();
+document.addEventListener('touchmove',e=>{const lg=$('#login');if((lg.classList.contains('open')||!$('#splash').classList.contains('gone'))&&!e.target.closest('input,textarea'))e.preventDefault();},{passive:false});
 function setChrome(dark){document.documentElement.classList.toggle('auth',dark);$('#themeColor').setAttribute('content',dark?'#0b1f4b':'#f2f5fb');}
 function hideSplash(){const wait=Math.max(0,1100-(Date.now()-BOOT));setTimeout(()=>{$('#splash').classList.add('gone');if(!$('#login').classList.contains('open'))setChrome(false);},wait);}
 function saveMov(){const amount=Math.round(parseFloat($('#mAmount').value)*100)/100;if(!(amount>0)){alert('Escribe un monto mayor a 0');return;}
@@ -1704,11 +1725,13 @@ function chartIO(keys){const el=$('#chIO');const g={};keys.forEach(k=>{const t=f
 
 /* ================= Tasa del dólar ================= */
 let LIVE=(()=>{try{return JSON.parse(localStorage.getItem('mf_fx'))||null}catch(e){return null}})(),PULLED=false,RATE_TRY=0;
-async function fetchRates(){const get=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+async function fetchRates(){const get=u=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),9000);return fetch(u,{cache:'no-store',signal:c.signal}).then(r=>r.ok?r.json():null).catch(()=>null).finally(()=>clearTimeout(t));};
   const[ve,ya,er]=await Promise.all([get('https://ve.dolarapi.com/v1/dolares'),get('https://api.yadio.io/rate/VES/USD'),get('https://open.er-api.com/v6/latest/USD')]);
   const L={...(LIVE||{})};let ok=false;
   if(Array.isArray(ve))ve.forEach(x=>{if((x.fuente==='oficial'||x.fuente==='paralelo')&&+x.promedio>0){L[x.fuente]={v:+x.promedio,d:x.fechaActualizacion};ok=true;}});
   if(ya&&+ya.rate>0){L.usdt={v:+ya.rate,d:new Date(ya.timestamp||Date.now()).toISOString()};ok=true;}
+  else{const ex=await get('https://api.yadio.io/exrates/USD');const v=+(ex?.USD?.VES);if(v>0){L.usdt={v,d:new Date(ex.timestamp||Date.now()).toISOString()};ok=true;}
+    else if(L.paralelo&&(!L.usdt||L.usdt.approx||Date.now()-new Date(L.usdt.d)>24*3600000)){L.usdt={v:L.paralelo.v,d:L.paralelo.d,approx:true};}}
   if(er&&er.rates&&+er.rates.COP>0){L.cop={v:+er.rates.COP,d:new Date((er.time_last_update_unix||Date.now()/1000)*1000).toISOString()};ok=true;}
   else{const co=await get('https://co.dolarapi.com/v1/cotizaciones/usd');if(co&&+co.compra>0){L.cop={v:(+co.compra+(+co.venta||+co.compra))/2,d:co.fechaActualizacion};ok=true;}}
   if(!ok)return null;L._at=Date.now();LIVE=L;try{localStorage.setItem('mf_fx',JSON.stringify(L));}catch(e){}return LIVE;}
@@ -1763,16 +1786,24 @@ function fxAgo(iso){if(!iso)return'';const d=new Date(iso),m=(Date.now()-d)/6000
   if(d.toDateString()===new Date().toDateString())return'hoy '+d.toLocaleTimeString('es',{hour:'numeric',minute:'2-digit'});return d.toLocaleDateString('es',{day:'numeric',month:'short'});}
 function openFx(){['fxFrom','fxTo'].forEach(id=>$('#'+id).innerHTML=Object.entries(FXC).map(([k,o])=>`<option value="${k}">${o.l}</option>`).join(''));
   $('#fxFrom').value=FX.from;$('#fxTo').value=FX.to;if(FX.last==='b'){$('#fxB').value=FX.b||'';}else $('#fxA').value=FX.a||'';
-  renderFx();$('#fxModal').classList.add('open');if(!LIVE||Date.now()-(LIVE._at||0)>5*60000){RATE_TRY=0;autoRate();}}
+  renderFx();$('#fxModal').classList.add('open');if(!LIVE||!LIVE.usdt||LIVE.usdt.approx||!LIVE.cop||Date.now()-(LIVE._at||0)>5*60000){RATE_TRY=0;autoRate();}}
 function renderFx(){const L=LIVE||{};
-  const card=(k,name,sub,sel)=>{const v=L[k]?.v;return `<button type="button" class="fxr ${sel?'sel':''} ${k==='cop'?'info':''}" ${k!=='cop'?`onclick="fxSrc('${k}')"`:`onclick="fxPick('COP')"`}>
-    <small>${name}</small><b>${v?(k==='cop'?'':'Bs ')+fmtRate(v):'—'}</b><span>${v?sub+' · '+fxAgo(L[k].d):'sin datos'}</span>${sel?'<i class="ok">✓</i>':''}</button>`;};
-  $('#fxRates').innerHTML=card('oficial','BCV oficial','por $',FX.src==='oficial')+card('paralelo','Paralelo','por $',FX.src==='paralelo')+card('usdt','USDT (P2P)','por USDT',FX.src==='usdt')+card('cop','Peso colombiano','COP por $',false)+
-    `<div class="fxmine ${FX.src==='mine'?'sel':''}"><button type="button" onclick="fxSrc('mine')">✏️ Mi tasa</button><input id="fxMine" inputmode="decimal" placeholder="Bs por $ que acordaste" value="${esc(FX.mine||'')}" oninput="FX.mine=this.value;FX.src='mine';fxCalc();fxMark()"></div>`;
+  const card=(k,name,sub)=>{const v=L[k]?.v,ap=L[k]?.approx;return `<button type="button" class="fxr" data-k="${k}" onclick="${k==='cop'?`fxPick('COP')`:`fxSrc('${k}')`}">
+    <small>${name}</small><b>${v?(ap?'≈ ':'')+(k==='cop'?'':'Bs ')+fmtRate(v):'<span class="fxload"></span>'}</b><span>${v?(ap?'promedio aprox.':sub)+' · '+fxAgo(L[k].d):'buscando…'}</span><i class="ok">✓</i></button>`;};
+  $('#fxRates').innerHTML=card('oficial','BCV oficial','por $')+card('paralelo','Paralelo','por $')+card('usdt','USDT (P2P)','promedio P2P')+card('cop','Peso colombiano','COP por $')+
+    `<div class="fxmine ${FX.src==='mine'?'sel':''}"><button type="button" onclick="fxSrc('mine')">✏️ Mi tasa</button><input id="fxMine" inputmode="decimal" placeholder="Bs por $ que acordaste" value="${esc(FX.mine||'')}" oninput="FX.mine=this.value;if(FX.src!=='mine'){fxSrc('mine');return;}fxCalc()"></div>`;
   fxCalc();}
-function fxMark(){document.querySelectorAll('#fxRates .fxr').forEach(b=>b.classList.remove('sel'));$('#fxRates .fxmine').classList.toggle('sel',FX.src==='mine');}
-function fxSrc(k){FX.src=k;fxSave();renderFx();if(k==='mine')setTimeout(()=>$('#fxMine').focus(),30);}
-function fxPick(c){if(FX.from!=='COP'&&FX.to!=='COP'){FX.to='COP';$('#fxTo').value='COP';}fxCalc();}
+function fxMark(){const ves=FX.from==='VES'||FX.to==='VES',cop=FX.from==='COP'||FX.to==='COP';
+  document.querySelectorAll('#fxRates .fxr').forEach(b=>b.classList.toggle('sel',b.dataset.k==='cop'?cop:(ves&&FX.src===b.dataset.k)));
+  $('#fxRates .fxmine')?.classList.toggle('sel',ves&&FX.src==='mine');}
+function fxSet(side,c){FX[side]=c;$(side==='from'?'#fxFrom':'#fxTo').value=c;}
+function fxSrc(k){FX.src=k;const other=s=>s==='from'?'to':'from';
+  if(FX.from!=='VES'&&FX.to!=='VES'){fxSet(FX.from==='COP'?'from':'to','VES');}
+  const vs=FX.from==='VES'?'from':'to',os=other(vs);if(FX[os]==='VES'||FX[os]==='COP')fxSet(os,'USD');
+  if(k==='usdt'&&FX[os]==='USD')fxSet(os,'USDT');else if((k==='oficial'||k==='paralelo')&&FX[os]==='USDT')fxSet(os,'USD');
+  fxSave();renderFx();if(k==='mine')setTimeout(()=>{const i=$('#fxMine');i.focus();try{i.setSelectionRange(i.value.length,i.value.length);}catch(e){}},30);}
+function fxPick(c){if(FX.from!=='COP'&&FX.to!=='COP'){fxSet(FX.from==='VES'?'from':'to','COP');}
+  const cs=FX.from==='COP'?'from':'to',os=cs==='from'?'to':'from';if(FX[os]==='COP'||FX[os]==='VES')fxSet(os,'USD');fxCalc();}
 function fxCalc(){FX.from=$('#fxFrom').value;FX.to=$('#fxTo').value;const bs=FX.from==='VES'||FX.to==='VES',cop=FX.from==='COP'||FX.to==='COP';
   if(FX.last==='a'){const v=fxParse($('#fxA').value);FX.a=$('#fxA').value;const r=fxConv(v,FX.from,FX.to);$('#fxB').value=$('#fxA').value&&isFinite(r)?fxFmt(r,FX.to):'';}
   else{const v=fxParse($('#fxB').value);FX.b=$('#fxB').value;const r=fxConv(v,FX.to,FX.from);$('#fxA').value=$('#fxB').value&&isFinite(r)?fxFmt(r,FX.from):'';}
@@ -1787,7 +1818,7 @@ function fxCalc(){FX.from=$('#fxFrom').value;FX.to=$('#fxTo').value;const bs=FX.
   if(bs&&v>0){const outC=FX.last==='a'?FX.to:FX.from,inC=FX.last==='a'?FX.from:FX.to;
     $('#fxCompare').innerHTML='<small>Con las otras tasas</small>'+['oficial','paralelo','usdt'].filter(k=>k!==FX.src&&LIVE?.[k]).map(k=>`<button type="button" onclick="fxSrc('${k}')"><span>${SRC_LBL[k]}</span><b>${FXC[outC].s} ${fxFmt(fxConv(v,inC,outC,k),outC)}</b></button>`).join('');}
   else $('#fxCompare').innerHTML='';
-  $('#fxUse').classList.toggle('hidden',!(bs&&rb>0));
+  $('#fxUse').classList.toggle('hidden',!(bs&&rb>0));fxMark();
   const at=LIVE?._at;$('#fxStatus').innerHTML=!at?'⚠️ Sin tasas todavía. Revisa tu conexión.':(navigator.onLine===false||Date.now()-at>6*3600000)?`⚠️ Sin conexión · usando las tasas guardadas ${fxAgo(new Date(at).toISOString())}`:`🟢 Tasas actualizadas ${fxAgo(new Date(at).toISOString())} · <button type="button" class="link" onclick="RATE_TRY=0;autoRate()">Actualizar</button>`;
   fxSave();}
 function fxSwap(){const f=FX.from;FX.from=FX.to;FX.to=f;$('#fxFrom').value=FX.from;$('#fxTo').value=FX.to;const a=$('#fxA').value,b=$('#fxB').value;$('#fxA').value=b;$('#fxB').value=a;FX.last=FX.last==='a'?'b':'a';
