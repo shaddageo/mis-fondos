@@ -452,6 +452,17 @@ html.auth,html.auth body{overflow:hidden;height:100%}
 .anim .track i,.anim .stack>div{animation:barIn 1s cubic-bezier(.2,.8,.2,1) .25s both}
 @media (prefers-reduced-motion:reduce){.anim *,.toast,.toast *{animation:none!important;transition:none!important}}
 @media (max-width:600px){.toast{bottom:calc(92px + env(safe-area-inset-bottom))}.anaseg{max-width:none}.balfield{max-width:none}}
+/* ===== modo sin amigo ===== */
+body.no-friend .fr-only{display:none!important}
+body.no-friend .ownergrid{grid-template-columns:1fr}
+.switchrow{display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--surface-2);border-radius:18px;padding:14px;margin:16px 0 4px;cursor:pointer}
+.switchrow b{display:block}.switchrow small{display:block;color:var(--ink-2);font-size:12px;margin-top:3px;line-height:1.35}
+.switchrow input{position:absolute;opacity:0;pointer-events:none}
+.switchrow .sw{flex:none;width:52px;height:32px;border-radius:99px;background:#cfd7e6;position:relative;transition:background .25s}
+.switchrow .sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(11,31,75,.25);transition:transform .3s cubic-bezier(.2,1.3,.4,1)}
+.switchrow input:checked+.sw{background:var(--in)}
+.switchrow input:checked+.sw::after{transform:translateX(20px)}
+@media (max-width:600px){body.no-friend .quick{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:900px){
   .grid3{grid-template-columns:1fr}
   .span2,.span3{grid-column:auto}
@@ -588,8 +599,8 @@ html.auth,html.auth body{overflow:hidden;height:100%}
       <div class="card" id="monthCard"></div>
 
       <div class="card span3 quick">
-        <button class="qa" onclick="openMov(null,'entrada')"><span class="c" style="background:var(--t-green);color:var(--ink-pos)"><svg class="i"><use href="#i-down"/></svg></span>Recibí</button>
-        <button class="qa" onclick="openMov(null,'salida')"><span class="c" style="background:var(--t-red);color:var(--ink-neg)"><svg class="i"><use href="#i-up"/></svg></span>Entregué</button>
+        <button class="qa fr-only" onclick="openMov(null,'entrada')"><span class="c" style="background:var(--t-green);color:var(--ink-pos)"><svg class="i"><use href="#i-down"/></svg></span>Recibí</button>
+        <button class="qa fr-only" onclick="openMov(null,'salida')"><span class="c" style="background:var(--t-red);color:var(--ink-neg)"><svg class="i"><use href="#i-up"/></svg></span>Entregué</button>
         <button class="qa" onclick="openMov(null,'gasto')"><span class="c" style="background:var(--t-pink);color:#a3307f"><svg class="i"><use href="#i-cart"/></svg></span>Gasto</button>
         <button class="qa" onclick="openMov(null,'ingreso')"><span class="c" style="background:var(--t-gold);color:var(--gold-ink)"><svg class="i"><use href="#i-coin"/></svg></span>Ingreso</button>
         <button class="qa" onclick="openMov(null,'traspaso')"><span class="c" style="background:var(--t-blue);color:#1d4fb8"><svg class="i"><use href="#i-swap"/></svg></span>Traspaso</button>
@@ -609,7 +620,7 @@ html.auth,html.auth body{overflow:hidden;height:100%}
       <div class="toolbar">
         <input id="q" placeholder="Buscar cliente, nota, método…" oninput="renderMovs()">
         <select id="fType" onchange="renderMovs()"><option value="">Todos los tipos</option><option value="entrada">Entradas</option><option value="salida">Salidas</option><option value="comision">Comisiones</option><option value="traspaso">Traspasos</option><option value="gasto">Gastos</option><option value="ingreso">Ingresos</option></select>
-        <select id="fOwner" onchange="renderMovs()"></select>
+        <select id="fOwner" class="fr-only" onchange="renderMovs()"></select>
         <select id="fAcct" onchange="renderMovs()"></select>
         <button class="btn sm" onclick="exportCSV()">⬇️ Excel</button>
       </div>
@@ -673,7 +684,7 @@ comisión 30
   <!-- ============ FINANZAS ============ -->
   <section id="tab-fin" class="hidden">
     <div class="pagehead"><div class="eyebrow">Análisis</div><h1 id="anaTitle">Mis finanzas</h1><p id="anaSub">Tus gastos, ingresos y presupuestos del mes</p></div>
-    <div class="scopeseg anaseg" id="anaSeg"><button type="button" data-a="fin" class="on">💼 Mis finanzas</button><button type="button" data-a="cambio">🤝 Del amigo</button></div>
+    <div class="scopeseg anaseg fr-only" id="anaSeg"><button type="button" data-a="fin" class="on">💼 Mis finanzas</button><button type="button" data-a="cambio">🤝 Del amigo</button></div>
     <div id="anaFin">
     <div class="finbar">
       <div class="seg" id="finScope"><button data-s="" class="on">Todo</button><button data-s="empresa">🏢 Empresa</button><button data-s="personal">🏠 Personal</button></div>
@@ -733,10 +744,13 @@ comisión 30
       <div class="card">
         <h2>Tu nombre</h2><p class="hint">Para el saludo y para identificar tu dinero</p>
         <div class="field"><input id="myName" onchange="renameOwner('yo',this.value)"></div>
+        <label class="switchrow"><span><b>🤝 Manejo dinero de un amigo</b><small>Recibes Zelle de sus clientes y se lo entregas. Si lo apagas, la app queda solo para tu dinero (se esconde todo lo del amigo, sin borrar nada).</small></span><input type="checkbox" id="frMode" onchange="setFriendMode(this.checked)"><i class="sw"></i></label>
+        <div class="fr-only">
         <h2 style="margin-top:16px">Amigos y comisiones</h2><p class="hint">El % se aplica solo a cada movimiento de ese amigo (lo puedes cambiar en cada uno)</p>
         <div id="ownersList"></div>
         <button class="btn sm" onclick="addOwner()">+ Agregar amigo</button>
         <div class="field" style="margin-top:14px"><label>Titular por defecto en entradas y salidas</label><select id="defOwner" onchange="DB.defaultOwner=this.value;save()"></select></div>
+        </div>
       </div>
       <div class="card">
         <h2>Respaldo</h2>
@@ -788,9 +802,9 @@ comisión 30
 <div class="overlay" id="movModal" onclick="if(event.target===this)closeModal('movModal')">
   <div class="modal"><div class="grab"></div><div class="mhead"><h3 id="movTitle">Nuevo movimiento</h3><button class="xbtn" type="button" onclick="closeModal('movModal')" aria-label="Cerrar">×</button></div><div class="mbody">
     <div class="typeseg" id="typeSeg">
-      <button data-t="entrada"><span class="c" style="background:var(--t-green);color:var(--ink-pos)"><svg class="i"><use href="#i-down"/></svg></span>Entrada</button>
-      <button data-t="salida"><span class="c" style="background:var(--t-red);color:var(--ink-neg)"><svg class="i"><use href="#i-up"/></svg></span>Salida</button>
-      <button data-t="comision"><span class="c" style="background:var(--t-gold);color:var(--gold-ink)"><svg class="i"><use href="#i-pct"/></svg></span>Comisión</button>
+      <button data-t="entrada" class="fr-only"><span class="c" style="background:var(--t-green);color:var(--ink-pos)"><svg class="i"><use href="#i-down"/></svg></span>Entrada</button>
+      <button data-t="salida" class="fr-only"><span class="c" style="background:var(--t-red);color:var(--ink-neg)"><svg class="i"><use href="#i-up"/></svg></span>Salida</button>
+      <button data-t="comision" class="fr-only"><span class="c" style="background:var(--t-gold);color:var(--gold-ink)"><svg class="i"><use href="#i-pct"/></svg></span>Comisión</button>
       <button data-t="traspaso"><span class="c" style="background:var(--t-blue);color:#1d4fb8"><svg class="i"><use href="#i-swap"/></svg></span>Traspaso</button>
       <button data-t="gasto"><span class="c" style="background:var(--t-pink);color:#a3307f"><svg class="i"><use href="#i-cart"/></svg></span>Gasto</button>
       <button data-t="ingreso"><span class="c" style="background:var(--t-navy);color:var(--navy)"><svg class="i"><use href="#i-coin"/></svg></span>Ingreso</button>
@@ -920,6 +934,8 @@ const friends=()=>DB.owners.filter(o=>o.id!=='yo');
 const FR_VARS=['--f1','--f2','--f3'],FR_TINTS=['--t-gold','--t-blue','--t-pink'];
 function ownerVar(id){if(id==='yo')return'var(--me)';const i=friends().findIndex(o=>o.id===id);return `var(${FR_VARS[Math.max(0,i)%3]})`;}
 function ownerTint(id){if(id==='yo')return'var(--t-green)';const i=friends().findIndex(o=>o.id===id);return `var(${FR_TINTS[Math.max(0,i)%3]})`;}
+const FM=()=>DB.friendMode!==false;
+const viewOwners=()=>FM()?[...friends(),...DB.owners.filter(o=>o.id==='yo')]:DB.owners.filter(o=>o.id==='yo');
 const ownerLabel=id=>id==='yo'?'Tu dinero':'De '+ownerName(id);
 
 /* Semáforo de cada movimiento */
@@ -991,7 +1007,7 @@ function niceMax(v){if(v<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(v
 
 /* ================= Inicio ================= */
 function renderHome(){
-  const b=balances(),bu=balUSD(b),ord=[...friends(),...DB.owners.filter(o=>o.id==='yo')];
+  const b=balances(),bu=balUSD(b),ord=viewOwners();
   const per={};DB.owners.forEach(o=>per[o.id]=0);DB.accounts.forEach(a=>DB.owners.forEach(o=>per[o.id]+=bu[a.id]?.[o.id]||0));
   const total=Object.values(per).reduce((s,v)=>s+v,0),frT=friends().reduce((s,o)=>s+per[o.id],0);
   const me=DB.owners.find(o=>o.id==='yo');const nm=me&&me.name!=='Yo'?me.name:'';
@@ -999,7 +1015,7 @@ function renderHome(){
   $('#heroDate').textContent=new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'});
   const ht=$('#heroTotal');ht.dataset.n=total;ht.dataset.k='hero';
   const r=curRate();
-  $('#heroChips').innerHTML=`<span class="chip"><i class="dot" style="background:var(--me)"></i>Tuyo <b>${fmt(per.yo||0)}</b></span><span class="chip"><i class="dot" style="background:var(--f1)"></i>Del amigo <b>${fmt(frT)}</b></span>`+
+  $('#heroChips').innerHTML=`<span class="chip"><i class="dot" style="background:var(--me)"></i>Tuyo <b>${fmt(per.yo||0)}</b></span>${FM()?`<span class="chip"><i class="dot" style="background:var(--f1)"></i>Del amigo <b>${fmt(frT)}</b></span>`:''}`+
     (r?`<span class="chip" onclick="showTab('cfg')" style="cursor:pointer">💱 Bs <b>${fmtRate(r)}</b></span>`:DB.accounts.some(a=>a.cur==='VES')?`<span class="chip warn" onclick="showTab('cfg')" style="cursor:pointer">⚠️ Falta la tasa del día</span>`:'');
   // tarjetas: dinero del amigo / tuyo
   $('#ownerCards').innerHTML=ord.map(o=>{const v=per[o.id];const isMe=o.id==='yo';
@@ -1257,7 +1273,7 @@ function fillCats(keep){document.querySelectorAll('#mScope button').forEach(b=>b
   const list=(DB.cats||[]).filter(c=>c.scope===FSCOPE&&c.kind===kind);
   fillSelect($('#mCat'),list.map(c=>({v:c.id,l:(c.emoji?c.emoji+' ':'')+c.name})));if(list.some(c=>c.id===cur))$('#mCat').value=cur;}
 function setType(t){MTYPE=t;document.querySelectorAll('#typeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('#typeHint').textContent=HINTS[t];
-  const fin=t==='gasto'||t==='ingreso';$('#wFin').classList.toggle('hidden',!fin);$('#wFin2').classList.toggle('hidden',!fin);$('#wOwner').classList.toggle('hidden',fin);
+  const fin=t==='gasto'||t==='ingreso';$('#wFin').classList.toggle('hidden',!fin);$('#wFin2').classList.toggle('hidden',!fin);$('#wOwner').classList.toggle('hidden',fin||(!FM()&&$('#mOwner').value==='yo'));
   $('#mFinPartyLbl').textContent=t==='gasto'?'Pagado a':'De quién';if(fin)fillCats();
   $('#wToAcct').classList.toggle('hidden',t!=='traspaso');$('#wToOwner').classList.toggle('hidden',t!=='comision');
   $('#wMethodRow').classList.toggle('hidden',t==='comision'||t==='traspaso'||fin);
@@ -1308,11 +1324,12 @@ function openMov(id,type){EDIT=id||null;const m=id?DB.movs.find(x=>x.id===id):nu
   const accs=DB.accounts.map(a=>({v:a.id,l:a.name})),owns=DB.owners.map(o=>({v:o.id,l:o.id==='yo'?ownerName('yo')+' (tú)':o.name}));
   fillSelect($('#mAcct'),accs);fillSelect($('#mToAcct'),accs);fillSelect($('#mOwner'),owns);fillSelect($('#mToOwner'),owns);
   $('#movTitle').textContent=m?'Editar movimiento':'Nuevo movimiento';$('#mDel').classList.toggle('hidden',!m);
-  setType(m?m.type:(type||'entrada'));
+  setType(m?m.type:(type||(FM()?'entrada':'gasto')));
   $('#mDate').value=m?m.date:todayISO();$('#mAmount').value=m?m.amount:'';$('#mAcct').value=m?m.account:DB.accounts[0].id;
   $('#mToAcct').value=m?.toAccount||(DB.accounts[1]||DB.accounts[0]).id;
   $('#mOwner').value=m?m.owner:(type==='comision'?(friends()[0]||DB.owners[0]).id:DB.defaultOwner);
   $('#mToOwner').value=m?.toOwner||(DB.owners.find(o=>o.id==='yo')||DB.owners[0]).id;
+  if(!FM()&&!m)$('#mOwner').value='yo';
   if(m?.method)$('#mMethod').value=m.method;$('#mParty').value=m?.party||'';$('#mRate').value=m?.rate||'';$('#mNote').value=m?.note||'';
   FSCOPE=m?.scope||(type==='gasto'||type==='ingreso'?(FIN_SCOPE||'empresa'):'empresa');if(MTYPE==='gasto'||MTYPE==='ingreso')fillCats(m?.cat);$('#mFinParty').value=(m&&(m.type==='gasto'||m.type==='ingreso'))?m.party||'':'';
   TOAMT_MANUAL=!!(m&&m.toAmount!=null);$('#mToAmt').value=m?.toAmount??'';
@@ -1359,7 +1376,7 @@ function delMov(){if(!confirm('¿Eliminar este movimiento?'))return;DB.movs=DB.m
 
 /* ================= Cuentas ================= */
 let AEDIT=null;
-function renderAccts(){const b=balances();const ord=[...friends(),...DB.owners.filter(o=>o.id==='yo')];
+function renderAccts(){const b=balances();const ord=viewOwners();
   $('#acctCards').innerHTML=DB.accounts.map(a=>{const cur=a.cur||'USD',F=x=>fmtCur(x,cur);const vals=ord.map(o=>({o,v:b[a.id]?.[o.id]||0}));const tot=vals.reduce((s,x)=>s+x.v,0),pos=vals.filter(x=>x.v>0).reduce((s,x)=>s+x.v,0);
     const n=DB.movs.filter(m=>m.account===a.id||m.toAccount===a.id).length;
     return `<div class="card" style="padding:12px">
@@ -1384,7 +1401,7 @@ function saveAcct(){const name=$('#aName').value.trim();if(!name){alert('Ponle u
   if(AEDIT)DB.accounts[DB.accounts.findIndex(x=>x.id===AEDIT)]=a;else DB.accounts.push(a);DB.movs.push(...adj);closeModal('acctModal');save();
   toast(AEDIT?'Cuenta actualizada':'Cuenta creada',adj.length?'Saldo listo: '+fmtCur(Object.values(balances()[a.id]||{}).reduce((s,v)=>s+v,0),a.cur):a.name);}
 function renderBalBox(id){const cur=$('#aCur').value,b=id?(balances()[id]||{}):{},sym=cur==='VES'?'Bs':cur==='USDT'?'USDT':'$';
-  $('#aBalBox').innerHTML=[DB.owners.find(o=>o.id==='yo'),...friends()].filter(Boolean).map(o=>`<div class="balin"><span><i class="dot" style="background:${ownerVar(o.id)}"></i>${o.id==='yo'?'Tuyo':'De '+esc(o.name)}</span>
+  $('#aBalBox').innerHTML=(FM()?[DB.owners.find(o=>o.id==='yo'),...friends()]:[DB.owners.find(o=>o.id==='yo')]).filter(Boolean).map(o=>`<div class="balin"><span><i class="dot" style="background:${ownerVar(o.id)}"></i>${o.id==='yo'?'Tuyo':'De '+esc(o.name)}</span>
     <div class="balfield"><em>${sym}</em><input type="number" step="0.01" inputmode="decimal" data-o="${o.id}" placeholder="0.00" value="${id?(Math.round((b[o.id]||0)*100)/100):''}"></div></div>`).join('');}
 function ajusteClick(id){const m=DB.movs.find(x=>x.id===id);if(!m)return;
   if(confirm(`Ajuste de saldo de ${fmtCur(+m.amount,acctCur(m.account))} en ${acctName(m.account)}.\n\n¿Quieres eliminarlo? (El saldo volverá a como estaba antes del ajuste.)`)){DB.movs=DB.movs.filter(x=>x.id!==id);save();toast('Ajuste eliminado');}}
@@ -1404,8 +1421,11 @@ function renderCfg(){
   $('#cloudInfo').innerHTML=CLOUD&&USER?`Conectado como <b>${esc(USER.email||'')}</b>. Tus datos se guardan en la nube y se ven igual en la Mac y en el iPhone.`:CLOUD?'No has iniciado sesión.':'Modo local: los datos viven solo en este equipo. Para usarla también en el iPhone, conéctala a la nube (ver la guía).';
   $('#cloudBtns').classList.toggle('hidden',!(CLOUD&&USER));
   fillSelect($('#defOwner'),DB.owners.map(o=>({v:o.id,l:o.id==='yo'?'Tú':o.name})),DB.defaultOwner);
-  renderRateCfg();renderCats();
+  $('#frMode').checked=FM();renderRateCfg();renderCats();
   $('#lastBackup').textContent=DB.lastBackup?'Último respaldo: '+new Date(DB.lastBackup).toLocaleString('es'):'Aún no has guardado un respaldo.';}
+function setFriendMode(on){if(!on){const bu=balUSD(balances());let t=0;for(const a in bu)friends().forEach(o=>t+=bu[a][o.id]||0);
+    if(Math.abs(t)>0.005&&!confirm(`Todavía hay ${fmt(t)} del amigo en tus cuentas. Se seguirá sumando al total aunque se esconda. ¿Apagar igual?`)){$('#frMode').checked=true;return;}}
+  DB.friendMode=!!on;save();toast(on?'Modo amigo activado':'Listo: solo tu dinero',on?'Vuelven las entradas, entregas y comisiones':'Gasto, Ingreso y Traspaso');}
 function setFee(id,k,v){const o=DB.owners.find(x=>x.id===id);o[k]=Math.max(0,parseFloat(v)||0);save();}
 function renameOwner(id,n){n=n.trim();if(!n&&id==='yo')n='Yo';if(!n)return;DB.owners.find(o=>o.id===id).name=n;save();}
 function addOwner(){if(friends().length>=3){alert('Máximo 3 amigos para que las gráficas se lean bien.');return;}const n=prompt('Nombre del amigo:');if(!n||!n.trim())return;DB.owners.splice(DB.owners.findIndex(o=>o.id==='yo'),0,{id:uid(),name:n.trim()});save();}
@@ -1646,7 +1666,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 const PREVN={};
 function countUps(){const still=matchMedia('(prefers-reduced-motion: reduce)').matches;document.querySelectorAll('[data-n]').forEach(el=>{const k=el.dataset.k,to=+el.dataset.n,from=PREVN[k]??0;PREVN[k]=to;el.removeAttribute('data-n');
   if(still||Math.abs(to-from)<0.005){el.textContent=fmt(to);return;}const t0=performance.now(),D=950,run=t=>{const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);el.textContent=fmt(from+(to-from)*e);if(p<1)requestAnimationFrame(run);};requestAnimationFrame(run);});}
-function renderAll(){backupBanner();if(TAB==='fin'){ANA==='cambio'?renderCambio():renderFin();}if(TAB==='home')renderHome();if(TAB==='movs')renderMovs();if(TAB==='accts')renderAccts();if(TAB==='cfg')renderCfg();;countUps();}
+function renderAll(){document.body.classList.toggle('no-friend',!FM());if(!FM()&&ANA==='cambio')ANA='fin';backupBanner();if(TAB==='fin'){ANA==='cambio'?renderCambio():renderFin();}if(TAB==='home')renderHome();if(TAB==='movs')renderMovs();if(TAB==='accts')renderAccts();if(TAB==='cfg')renderCfg();;countUps();}
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>renderAll(),120);});
 addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal('movModal');closeModal('acctModal');hideTip();}});
 /* ================= Nube (Supabase) ================= */
@@ -1655,13 +1675,13 @@ function cacheKey(){return CLOUD&&USER?'controlFondos_cloud_'+USER.id:KEY;}
 function persistLocal(){try{if(CLOUD&&!USER)return;STORE.setItem(cacheKey(),JSON.stringify(CLOUD?{DB,SNAP,dirty:DIRTY,lastTs:LAST_TS,lastFull:LAST_FULL}:DB));}catch(e){}}
 function toRecords(d){const r={};d.owners.forEach((o,i)=>r['owner|'+o.id]={...o,ord:i});d.accounts.forEach((a,i)=>r['account|'+a.id]={...a,ord:i});
   d.movs.forEach(m=>r['mov|'+m.id]=m);(d.cats||[]).forEach((c,i)=>r['cat|'+c.id]={...c,ord:i});Object.keys(d.rates||{}).forEach(k=>r['rate|'+k]={date:k,rate:d.rates[k]});
-  r['settings|main']={defaultOwner:d.defaultOwner,lastBackup:d.lastBackup||null,rateSrc:d.rateSrc||'oficial'};return r;}
+  r['settings|main']={defaultOwner:d.defaultOwner,lastBackup:d.lastBackup||null,rateSrc:d.rateSrc||'oficial',friendMode:d.friendMode!==false};return r;}
 function snapOf(d){const r=toRecords(d),s={};for(const k in r)s[k]=JSON.stringify(r[k]);return s;}
 function fromRecords(rows){const d={owners:[],accounts:[],movs:[],defaultOwner:'amigo',lastBackup:null,changedSinceBackup:false};
   d.cats=[];d.rates={};
   rows.forEach(x=>{if(!x.data||x.data._del)return;if(x.kind==='owner')d.owners.push(x.data);else if(x.kind==='account')d.accounts.push(x.data);else if(x.kind==='mov')d.movs.push(x.data);
     else if(x.kind==='cat')d.cats.push(x.data);else if(x.kind==='rate')d.rates[x.data.date]=x.data.rate;
-    else if(x.kind==='settings'){d.defaultOwner=x.data.defaultOwner||'amigo';d.lastBackup=x.data.lastBackup||null;d.rateSrc=x.data.rateSrc||'oficial';}});
+    else if(x.kind==='settings'){d.defaultOwner=x.data.defaultOwner||'amigo';d.lastBackup=x.data.lastBackup||null;d.rateSrc=x.data.rateSrc||'oficial';d.friendMode=x.data.friendMode!==false;}});
   d.cats.sort((a,b)=>(a.ord??0)-(b.ord??0));d.cats.forEach(c=>delete c.ord);const noCats=!d.cats.length;migrate(d);if(noCats)Object.defineProperty(d,'_newCats',{value:true});
   const by=(a,b)=>(a.ord??0)-(b.ord??0);d.owners.sort(by);d.accounts.sort(by);d.owners.forEach(o=>delete o.ord);d.accounts.forEach(a=>delete a.ord);
   if(!d.owners.some(o=>o.id==='yo'))d.owners.push({id:'yo',name:'Yo'});if(!d.owners.some(o=>o.id!=='yo'))d.owners.unshift({id:'amigo',name:'Amigo'});return d;}
