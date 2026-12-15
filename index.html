@@ -512,6 +512,9 @@ html.auth,html.auth body{overflow:hidden;height:100%}
 .fxreset:active{transform:scale(.95)}
 .fxreset.spin svg{animation:rspin .5s cubic-bezier(.3,1.3,.5,1)}
 @keyframes rspin{from{transform:rotate(0)}to{transform:rotate(-360deg)}}
+.fxsharebtn{display:inline-flex;align-items:center;justify-content:center;gap:8px}.fxsharebtn svg{width:17px;height:17px}
+#fxModal .foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+@media (max-width:600px){#fxModal .foot{flex-wrap:nowrap}#fxModal .foot .btn{flex:1;justify-content:center;padding:12px 8px}#fxModal .foot #fxUse{flex:1.4;font-size:12px}}
 .fxusing{margin-top:12px;font-size:13px;color:var(--ink-2);text-align:center;min-height:18px}
 .fxcmp{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
 .fxcmp small{flex-basis:100%;text-align:center;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
@@ -1005,7 +1008,7 @@ comisión 30
     <div class="fxusing" id="fxUsing"></div>
     <div class="fxcmp" id="fxCompare"></div>
     <div class="fxstatus" id="fxStatus"></div>
-  </div><div class="foot"><button class="btn" type="button" id="fxUse" onclick="fxUseToday()">Usar como tasa de hoy</button><button class="btn primary" type="button" onclick="fxCopy()">Copiar</button></div></div>
+  </div><div class="foot"><button class="btn" type="button" id="fxUse" onclick="fxUseToday()">Usar como tasa de hoy</button><button class="btn" type="button" onclick="fxCopy()">Copiar</button><button class="btn primary fxsharebtn" type="button" onclick="fxShare()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Compartir</button></div></div>
 </div>
 <div class="overlay" id="acctModal" onclick="if(event.target===this)closeModal('acctModal')">
   <div class="modal"><div class="grab"></div><div class="mhead"><h3 id="acctTitle">Nueva cuenta</h3><button class="xbtn" type="button" onclick="closeModal('acctModal')" aria-label="Cerrar">×</button></div><div class="mbody">
@@ -1861,7 +1864,7 @@ document.querySelectorAll('.overlay').forEach(o=>{new MutationObserver(syncLock)
 document.querySelectorAll('.field').forEach(f=>{const l=f.querySelector('label'),i=f.querySelector('input,select,textarea');if(l&&i&&i.id&&!l.htmlFor)l.htmlFor=i.id;});
 Object.entries({fType:'Filtrar por tipo',fOwner:'Filtrar por titular',fAcct:'Filtrar por cuenta'}).forEach(([id,t])=>{const e=document.getElementById(id);if(e&&!e.getAttribute('aria-label'))e.setAttribute('aria-label',t);});
 /* ===== Aviso de versión nueva ===== */
-const BUILD='2026-12-15f',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
+const BUILD='2026-12-15g',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
 async function checkUpdate(){if(Date.now()-UPD_AT<10*60000)return;UPD_AT=Date.now();
   try{const t=await (await fetch(APP_URL+'index.html?t='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);
     if(m&&m[1]!==BUILD&&!$('#updBar')){const b=document.createElement('div');b.id='updBar';b.className='updbar';
@@ -1960,6 +1963,42 @@ function fxCopyOne(w){const el=$('#fx'+w),v=el.value;if(!v){toast('Escribe un mo
   const done=()=>{toast('Copiado',v+' '+FXC[c].s);const b=el.parentElement.querySelector('.fxcopy');b.classList.add('ok');setTimeout(()=>b.classList.remove('ok'),1200);};
   (navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(done).catch(()=>{prompt('Copia este monto:',v);});}
 function fxReset(){$('#fxA').value='';$('#fxB').value='';FX.a='';FX.b='';FX.last='a';fxCalc();const b=$('.fxreset');b.classList.remove('spin');void b.offsetWidth;b.classList.add('spin');$('#fxA').focus();}
+/* ===== Compartir el cambio (imagen + texto) ===== */
+function fxShareInfo(){const A=$('#fxA').value,B=$('#fxB').value;if(!A||!B)return null;
+  const has=c=>FX.from===c||FX.to===c,bs=has('VES'),eur=has('EUR'),cop=has('COP');
+  let rate='';if(bs){const r=eur?fxBsEur():fxBs();rate=`Tasa ${SRC_LBL[FX.src]}: 1 ${eur?'€':FX.src==='usdt'?'USDT':'$'} = Bs ${fmtRate(r)}`;}
+  else if(cop&&R().cop)rate=`Tasa: 1 $ = ${fmtRate(R().cop.v)} COP`;else if(eur&&fxEurUsd())rate=`Tasa: 1 € = $${fmtRate(fxEurUsd())}`;
+  const d=new Date((FX.date||todayISO())+'T12:00:00');let fecha=d.toLocaleDateString('es',{weekday:'long'})+', '+d.toLocaleDateString('es',{day:'2-digit',month:'2-digit',year:'2-digit'});fecha=fecha.charAt(0).toUpperCase()+fecha.slice(1);
+  const L=`${A} ${FXC[FX.from].s}`,Rr=`${B} ${FXC[FX.to].s}`;
+  return{L,R:Rr,rate,fecha,text:`💱 ${L} = ${Rr}\n${rate?rate+'\n':''}📅 Fecha: ${fecha}\n— Mis Fondos`};}
+function rr(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();}
+function fxShareCard(info){const W=1080,H=1080,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),F='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif';
+  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#0b1f4b');g.addColorStop(1,'#2456c9');x.fillStyle=g;x.fillRect(0,0,W,H);
+  const glow=(cx,cy,r,col)=>{const rg=x.createRadialGradient(cx,cy,0,cx,cy,r);rg.addColorStop(0,col);rg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=rg;x.fillRect(0,0,W,H);};
+  glow(900,120,520,'rgba(243,207,114,.35)');glow(120,1000,560,'rgba(90,150,255,.35)');
+  x.strokeStyle='rgba(255,255,255,.06)';x.lineWidth=46;x.beginPath();x.arc(960,140,300,0,Math.PI*2);x.stroke();
+  const lx=90,ly=96;x.fillStyle='rgba(255,255,255,.12)';rr(x,lx,ly,96,96,28);x.fill();
+  const bar=(i,h)=>{const gg=x.createLinearGradient(0,ly+80-h,0,ly+80);gg.addColorStop(0,'#f6d98a');gg.addColorStop(1,'#d9a400');x.fillStyle=gg;rr(x,lx+22+i*20,ly+80-h,13,h,6);x.fill();};bar(0,24);bar(1,40);bar(2,58);
+  x.textBaseline='middle';x.fillStyle='#fff';x.font=`800 46px ${F}`;x.fillText('Mis Fondos',lx+122,ly+36);x.fillStyle='rgba(255,255,255,.7)';x.font=`600 30px ${F}`;x.fillText('Calculadora de cambio',lx+122,ly+78);
+  const cx0=70,cy0=300,cw=W-140,ch=560;x.save();x.shadowColor='rgba(0,0,0,.30)';x.shadowBlur=60;x.shadowOffsetY=20;x.fillStyle='#fff';rr(x,cx0,cy0,cw,ch,48);x.fill();x.restore();
+  const fit=(t,max,size,w)=>{let s=size;do{x.font=`${w} ${s}px ${F}`;s-=4;}while(x.measureText(t).width>max&&s>30);};
+  x.textAlign='center';x.fillStyle='#66738f';x.font=`800 30px ${F}`;x.fillText('TIENES',W/2,cy0+70);
+  x.fillStyle='#0f1f3d';fit(info.L,cw-100,86,'800');x.fillText(info.L,W/2,cy0+150);
+  x.fillStyle='#e9eef8';x.beginPath();x.arc(W/2,cy0+250,40,0,Math.PI*2);x.fill();
+  x.strokeStyle='#2456c9';x.lineWidth=7;x.lineCap='round';x.beginPath();x.moveTo(W/2,cy0+228);x.lineTo(W/2,cy0+272);x.moveTo(W/2-16,cy0+256);x.lineTo(W/2,cy0+272);x.lineTo(W/2+16,cy0+256);x.stroke();
+  x.fillStyle='#66738f';x.font=`800 30px ${F}`;x.fillText('RECIBES',W/2,cy0+340);
+  const gg=x.createLinearGradient(0,cy0+380,0,cy0+460);gg.addColorStop(0,'#c99400');gg.addColorStop(1,'#a87a00');x.fillStyle=gg;fit(info.R,cw-100,96,'900');x.fillText(info.R,W/2,cy0+425);
+  if(info.rate){x.fillStyle='#f3f6fc';rr(x,cx0+60,cy0+478,cw-120,58,29);x.fill();x.fillStyle='#33415c';fit(info.rate,cw-170,30,'700');x.fillText(info.rate,W/2,cy0+508);}
+  x.fillStyle='#fff';x.font=`700 34px ${F}`;x.fillText('📅 '+info.fecha,W/2,cy0+ch+70);
+  x.fillStyle='rgba(255,255,255,.55)';x.font=`600 24px ${F}`;x.fillText('Referencial · Mis Fondos',W/2,H-50);
+  return c;}
+function fxCopyText(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copiado para compartir',t.split('\n')[0])).catch(()=>prompt('Copia este texto:',t));}
+function fxShare(){const info=fxShareInfo();if(!info){toast('Escribe un monto primero');return;}
+  let file=null;try{const u=fxShareCard(info).toDataURL('image/png'),b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);file=new File([a],'cambio-mis-fondos.png',{type:'image/png'});}catch(e){}
+  const fail=e=>{if(e&&e.name==='AbortError')return;fxCopyText(info.text);};
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],text:info.text}).catch(fail);
+  else if(navigator.share)navigator.share({text:info.text}).catch(fail);
+  else{fxCopyText(info.text);if(file){const l=document.createElement('a');l.href=URL.createObjectURL(file);l.download=file.name;document.body.appendChild(l);l.click();setTimeout(()=>URL.revokeObjectURL(l.href),4000);}}}
 function fxUseToday(){const r=fxBs();if(!(r>0))return;if(!FX.date){setTodayRate(r);return;}DB.rates[FX.date]=Math.round(r*100)/100;save();toast('Tasa guardada','Bs '+fmtRate(r)+' · '+fxDayLbl(FX.date));}
 $('#fxA').addEventListener('input',()=>{FX.last='a';fxCalc();});$('#fxB').addEventListener('input',()=>{FX.last='b';fxCalc();});
 $('#fxFrom').addEventListener('change',()=>{if($('#fxFrom').value===$('#fxTo').value){$('#fxTo').value=FX.from;}fxCalc();});
