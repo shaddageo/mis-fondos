@@ -625,6 +625,10 @@ body.no-friend .ownergrid{grid-template-columns:1fr}
   .topbar,.topbar.scrolled{background:#f2f5fb;backdrop-filter:none;-webkit-backdrop-filter:none}
 }
 .lstrip{display:none}
+.updbar{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:300;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:999px;
+  background:linear-gradient(135deg,#0b1f4b,#2a5bd7);color:#fff;font-weight:700;font-size:13px;box-shadow:0 12px 30px rgba(11,31,75,.35);animation:fadeUp .4s both;white-space:nowrap;max-width:calc(100vw - 24px)}
+.updbar span{overflow:hidden;text-overflow:ellipsis}
+.updbar button{border:0;border-radius:999px;padding:8px 14px;background:linear-gradient(135deg,var(--gold-2),var(--gold));color:var(--navy);font:inherit;font-weight:800;cursor:pointer;flex:none}
 /* botones rápidos en una fila que se desliza */
 .grid3>.card.quick{display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:space-around;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .grid3>.card.quick::-webkit-scrollbar{display:none}
@@ -1796,6 +1800,13 @@ const PREVN={};
 function countUps(){const still=matchMedia('(prefers-reduced-motion: reduce)').matches;document.querySelectorAll('[data-n]').forEach(el=>{const k=el.dataset.k,to=+el.dataset.n,from=PREVN[k]??0;PREVN[k]=to;el.removeAttribute('data-n');
   if(still||Math.abs(to-from)<0.005){el.textContent=fmt(to);return;}const t0=performance.now(),D=950,run=t=>{const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);el.textContent=fmt(from+(to-from)*e);if(p<1)requestAnimationFrame(run);};requestAnimationFrame(run);});}
 
+/* ===== Aviso de versión nueva ===== */
+const BUILD='2026-12-15b',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
+async function checkUpdate(){if(Date.now()-UPD_AT<10*60000)return;UPD_AT=Date.now();
+  try{const t=await (await fetch(APP_URL+'index.html?t='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);
+    if(m&&m[1]!==BUILD&&!$('#updBar')){const b=document.createElement('div');b.id='updBar';b.className='updbar';
+      b.innerHTML=`<span>✨ Hay una versión nueva de Mis Fondos</span><button type="button" onclick="${location.href.startsWith(APP_URL)?'location.reload()':`location.href='${APP_URL}'`}">Actualizar</button>`;document.body.appendChild(b);}}catch(e){}}
+setTimeout(checkUpdate,4000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate();});
 /* ===== Calculadora de cambio ===== */
 const FXC={USD:{l:'$ Dólar',s:'$'},USDT:{l:'₮ USDT',s:'USDT'},VES:{l:'Bs Bolívar',s:'Bs'},EUR:{l:'€ Euro',s:'€'},COP:{l:'🇨🇴 Peso col.',s:'COP'}};
 let FX=(()=>{try{return JSON.parse(localStorage.getItem('mf_fxs'))||null}catch(e){return null}})()||{from:'USD',to:'VES',src:'usdt',mine:'',a:'100',last:'a'};FX.date=null;
