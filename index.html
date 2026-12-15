@@ -619,22 +619,29 @@ body.no-friend .ownergrid{grid-template-columns:1fr}
   nav.bottom{left:0;right:0;transform:none;width:auto;max-width:none;bottom:0;border-radius:26px 26px 0 0;border:0;border-top:1px solid var(--line);
     background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;padding:6px 10px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(11,31,75,.10)}
   nav.bottom .plus{margin-top:-22px;box-shadow:0 8px 18px rgba(217,164,0,.45),0 0 0 5px #fff}
-  .app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .app{padding-top:0;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .topbar{padding-top:max(10px,env(safe-area-inset-top))}
   .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
   /* barra de arriba del mismo color que la de la hora */
   .topbar,.topbar.scrolled{background:#f2f5fb;backdrop-filter:none;-webkit-backdrop-filter:none}
 }
 .lstrip{display:none}
-.updbar{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:300;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:999px;
+.hscroll.fr{-webkit-mask-image:linear-gradient(90deg,#000 84%,transparent);mask-image:linear-gradient(90deg,#000 84%,transparent)}
+.hscroll.fl{-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%);mask-image:linear-gradient(90deg,transparent,#000 16%)}
+.hscroll.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+.fxrates.hscroll:not(.fl):not(.fr){-webkit-mask-image:none;mask-image:none}
+body.locked{position:fixed;left:0;right:0;overflow:hidden}
+.updbar{position:fixed;left:12px;right:12px;margin:0 auto;width:fit-content;top:max(12px,env(safe-area-inset-top));z-index:300;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:999px;
   background:linear-gradient(135deg,#0b1f4b,#2a5bd7);color:#fff;font-weight:700;font-size:13px;box-shadow:0 12px 30px rgba(11,31,75,.35);animation:fadeUp .4s both;white-space:nowrap;max-width:calc(100vw - 24px)}
 .updbar span{overflow:hidden;text-overflow:ellipsis}
 .updbar button{border:0;border-radius:999px;padding:8px 14px;background:linear-gradient(135deg,var(--gold-2),var(--gold));color:var(--navy);font:inherit;font-weight:800;cursor:pointer;flex:none}
 /* botones rápidos en una fila que se desliza */
-.grid3>.card.quick{display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:space-around;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.grid3>.card.quick::-webkit-scrollbar{display:none}
-.grid3>.card.quick .qa{flex:1 0 64px;scroll-snap-align:start}
-@media (max-width:600px){.grid3>.card.quick{justify-content:flex-start;padding:12px 8px}.grid3>.card.quick .qa{flex:0 0 calc((100% - 24px)/4.4)}}
-body.no-friend .grid3>.card.quick .qa{flex:1 0 64px}
+.grid3>.card.quick{display:block;padding:12px 0}
+.qrow{display:flex;flex-wrap:nowrap;justify-content:space-around;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 12px;padding:2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.qrow::-webkit-scrollbar{display:none}
+.qrow .qa{flex:1 0 64px;scroll-snap-align:start}
+@media (max-width:600px){.qrow{justify-content:flex-start}.qrow .qa{flex:0 0 calc((100% - 30px)/4.4)}}
+body.no-friend .qrow .qa{flex:1 0 64px}
 /* calculadora: día, carrusel de tasas */
 .fxdate{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .fxday{position:relative;display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer;color:var(--ink)}
@@ -697,13 +704,13 @@ body.no-friend .grid3>.card.quick .qa{flex:1 0 64px}
       </div>
       <div class="card" id="monthCard"></div>
 
-      <div class="card span3 quick">
+      <div class="card span3 quick"><div class="qrow hscroll">
         <button class="qa fr-only" onclick="openMov(null,'entrada')"><span class="c" style="background:var(--t-green);color:var(--ink-pos)"><svg class="i"><use href="#i-down"/></svg></span>Recibí</button>
         <button class="qa fr-only" onclick="openMov(null,'salida')"><span class="c" style="background:var(--t-red);color:var(--ink-neg)"><svg class="i"><use href="#i-up"/></svg></span>Entregué</button>
         <button class="qa" onclick="openMov(null,'gasto')"><span class="c" style="background:var(--t-pink);color:#a3307f"><svg class="i"><use href="#i-cart"/></svg></span>Gasto</button>
         <button class="qa" onclick="openMov(null,'ingreso')"><span class="c" style="background:var(--t-gold);color:var(--gold-ink)"><svg class="i"><use href="#i-coin"/></svg></span>Ingreso</button>
         <button class="qa" onclick="openMov(null,'traspaso')"><span class="c" style="background:var(--t-blue);color:#1d4fb8"><svg class="i"><use href="#i-swap"/></svg></span>Traspaso</button>
-      </div>
+      </div></div>
 
       <div class="span3 ownergrid" id="ownerCards"></div>
 
@@ -962,7 +969,7 @@ comisión 30
 <div class="overlay" id="fxModal" onclick="if(event.target===this)closeModal('fxModal')">
   <div class="modal fxm"><div class="grab"></div><div class="mhead"><h3>💱 Calculadora de cambio</h3><button class="xbtn" type="button" onclick="closeModal('fxModal')" aria-label="Cerrar">×</button></div><div class="mbody">
     <div class="fxdate"><label class="fxday">📅 <b id="fxDayLbl">Hoy</b><span class="car">▾</span><input type="date" id="fxDateIn" aria-label="Ver tasas de otro día" onchange="fxSetDate(this.value)"></label><button type="button" class="link hidden" id="fxToday" onclick="fxSetDate('')">Volver a hoy</button></div>
-    <div class="fxrates" id="fxRates"></div>
+    <div class="fxrates hscroll" id="fxRates"></div>
     <div id="fxMineBox"></div>
     <div class="fxbox">
       <div class="fxrow"><label class="fxcur"><select id="fxFrom" aria-label="Moneda que tienes"></select></label><input id="fxA" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Monto"></div>
@@ -1800,8 +1807,18 @@ const PREVN={};
 function countUps(){const still=matchMedia('(prefers-reduced-motion: reduce)').matches;document.querySelectorAll('[data-n]').forEach(el=>{const k=el.dataset.k,to=+el.dataset.n,from=PREVN[k]??0;PREVN[k]=to;el.removeAttribute('data-n');
   if(still||Math.abs(to-from)<0.005){el.textContent=fmt(to);return;}const t0=performance.now(),D=950,run=t=>{const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);el.textContent=fmt(from+(to-from)*e);if(p<1)requestAnimationFrame(run);};requestAnimationFrame(run);});}
 
+/* ===== Desvanecido en los bordes de las filas que se deslizan ===== */
+function edgeFade(el){const m=el.scrollWidth-el.clientWidth;el.classList.toggle('fl',m>2&&el.scrollLeft>4);el.classList.toggle('fr',m>2&&el.scrollLeft<m-4);}
+document.querySelectorAll('.hscroll').forEach(el=>{el.addEventListener('scroll',()=>edgeFade(el),{passive:true});new ResizeObserver(()=>edgeFade(el)).observe(el);new MutationObserver(()=>edgeFade(el)).observe(el,{childList:true});});
+/* ===== Hojas fijas: el fondo no se mueve mientras una está abierta ===== */
+let LOCK_Y=0;
+function syncLock(){const open=!!document.querySelector('.overlay.open'),b=document.body;
+  if(open&&!b.classList.contains('locked')){LOCK_Y=scrollY;b.style.top=-LOCK_Y+'px';b.classList.add('locked');}
+  else if(!open&&b.classList.contains('locked')){b.classList.remove('locked');b.style.top='';scrollTo(0,LOCK_Y);}}
+document.querySelectorAll('.overlay').forEach(o=>{new MutationObserver(syncLock).observe(o,{attributes:true,attributeFilter:['class']});
+  o.addEventListener('touchmove',e=>{if(e.target.closest('.hscroll,input,textarea,select'))return;const b=e.target.closest('.mbody');if(b&&b.scrollHeight>b.clientHeight+1)return;if(e.cancelable)e.preventDefault();},{passive:false});});
 /* ===== Aviso de versión nueva ===== */
-const BUILD='2026-12-15b',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
+const BUILD='2026-12-15c',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
 async function checkUpdate(){if(Date.now()-UPD_AT<10*60000)return;UPD_AT=Date.now();
   try{const t=await (await fetch(APP_URL+'index.html?t='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);
     if(m&&m[1]!==BUILD&&!$('#updBar')){const b=document.createElement('div');b.id='updBar';b.className='updbar';
