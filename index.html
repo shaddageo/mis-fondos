@@ -679,7 +679,8 @@ body.no-friend .qrow .qa{flex:1 0 64px}
 .fxrates{display:flex!important;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 2px 6px;
   -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
 .fxrates::-webkit-scrollbar{display:none}
-.fxrates .fxr{flex:0 0 calc((100% - 20px)/2.3);min-width:138px;scroll-snap-align:start}
+.fxrates .fxr{flex:0 0 calc((100% - 20px)/1.75);min-width:180px;scroll-snap-align:start}
+.fxrates .fxr b{text-overflow:clip}
 #fxMineBox{margin-top:8px}
 </style>
 </head>
@@ -869,7 +870,7 @@ comisión 30
         <div class="ratebig" id="rateNow">—</div><p class="muted" id="rateNowSub" style="margin:2px 0 10px;font-size:13px"></p>
         <div class="ratelive" id="rateLive"></div>
         <div class="field"><label>Actualizar sola cada día con</label><select id="rateSrc" onchange="DB.rateSrc=this.value;if(this.value!=='manual')DB.rateAuto=todayISO();RATE_TRY=0;save();autoRate()"><option value="oficial">BCV (oficial)</option><option value="paralelo">Paralelo</option><option value="usdt">USDT (P2P)</option><option value="manual">No, la escribo yo</option></select></div>
-        <div class="row2"><div class="field"><label>Tasa de hoy (Bs por $)</label><input type="number" id="rateToday" step="0.01" inputmode="decimal" placeholder="Ej: 939.32"></div><div class="field"><label>&nbsp;</label><button class="btn primary" style="width:100%;min-height:50px" onclick="setTodayRate()">Guardar tasa</button></div></div>
+        <div class="row2"><div class="field"><label>Tasa de hoy (Bs por $)</label><input type="number" id="rateToday" step="any" inputmode="decimal" placeholder="Ej: 939.32"></div><div class="field"><label>&nbsp;</label><button class="btn primary" style="width:100%;min-height:50px" onclick="setTodayRate()">Guardar tasa</button></div></div>
         <div id="rateHist"></div>
       </div>
       <div style="order:2" class="card">
@@ -978,7 +979,7 @@ comisión 30
       <div class="res" id="mFeeRes"></div>
     </div>
     <div class="row2" id="wBs">
-      <div class="field" id="wRateF"><label>Tasa del día (Bs por $)</label><input type="number" id="mRate" step="0.01" inputmode="decimal"></div>
+      <div class="field" id="wRateF"><label>Tasa del día (Bs por $)</label><input type="number" id="mRate" step="any" inputmode="decimal"></div>
       <div class="field" id="wBsEq"><label>Equivale a</label><input id="mBs" disabled></div>
       <div class="field hidden" id="wToAmt"><label id="mToAmtLbl">Llega a destino</label><input type="number" id="mToAmt" step="0.01" inputmode="decimal"></div>
     </div>
@@ -1080,7 +1081,8 @@ const CUR_LBL={USD:'dólares',USDT:'USDT',VES:'bolívares (Bs)'};
 const acctCur=id=>(DB.accounts.find(a=>a.id===id)||{}).cur||'USD';
 function fmtCur(n,cur){const a=Math.abs(+n||0),sg=n<0?'-':'';if(cur==='VES')return sg+'Bs '+a.toLocaleString('es-VE',{minimumFractionDigits:2,maximumFractionDigits:2});
   if(cur==='USDT')return sg+a.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' USDT';return fmt(n);}
-const fmtRate=r=>r?(+r).toLocaleString('es-VE',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
+const fmtRate=r=>r?(+r).toLocaleString('es-VE',{minimumFractionDigits:2,maximumFractionDigits:8}):'—';
+const r8=v=>Math.round(v*1e8)/1e8;
 function rateOn(date){const R=DB.rates||{},ks=Object.keys(R).sort();if(!ks.length)return null;let r=null;for(const k of ks){if(!date||k<=date)r=R[k];else break;}return +(r??R[ks[0]])||null;}
 const curRate=()=>rateOn(todayISO());
 function toUSD(x,cur,date,rate){if(cur!=='VES')return +x||0;const r=+rate||rateOn(date);return r?(+x||0)/r:0;}
@@ -1812,9 +1814,9 @@ async function fetchRates(){const get=u=>{const c=new AbortController();const t=
   if(!ok)return null;L._at=Date.now();LIVE=L;try{localStorage.setItem('mf_fx',JSON.stringify(L));}catch(e){}try{fxSnap();}catch(e){}return LIVE;}
 async function autoRate(){if(CLOUD&&(!USER||!PULLED))return;if(Date.now()-RATE_TRY<60000&&LIVE)return;RATE_TRY=Date.now();const t=todayISO();
   const L=await fetchRates();if(TAB==='cfg')renderRateCfg();
-  if($('#fxModal').classList.contains('open'))renderFx();if(!L||DB.rateSrc==='manual'||!L[DB.rateSrc])return;if(DB.rates[t]&&DB.rateAuto!==t&&DB.rateAuto!==undefined)return;const v=Math.round((L[DB.rateSrc||'oficial']?.v||0)*100)/100;if(v>0&&DB.rates[t]!==v){DB.rates[t]=v;DB.rateAuto=t;save();}}
+  if($('#fxModal').classList.contains('open'))renderFx();if(!L||DB.rateSrc==='manual'||!L[DB.rateSrc])return;if(DB.rates[t]&&DB.rateAuto!==t&&DB.rateAuto!==undefined)return;const v=r8(L[DB.rateSrc||'oficial']?.v||0);if(v>0&&DB.rates[t]!==v){DB.rates[t]=v;DB.rateAuto=t;save();}}
 setInterval(()=>{if(document.visibilityState==='visible')autoRate();},30*60000);
-function setTodayRate(v){v=parseFloat(v??$('#rateToday').value);if(!(v>0)){alert('Escribe una tasa válida');return;}DB.rates[todayISO()]=Math.round(v*100)/100;DB.rateAuto=null;save();toast('Tasa de hoy guardada','Bs '+fmtRate(v)+' por $');}
+function setTodayRate(v){v=parseFloat(v??$('#rateToday').value);if(!(v>0)){alert('Escribe una tasa válida');return;}DB.rates[todayISO()]=r8(v);DB.rateAuto=null;save();toast('Tasa de hoy guardada','Bs '+fmtRate(v)+' por $');}
 function delRate(k){if(!confirm('¿Borrar la tasa del '+fDate(k)+'?'))return;delete DB.rates[k];save();}
 const SRC_LBL={oficial:'BCV oficial',paralelo:'Paralelo',usdt:'USDT',mine:'Mi tasa'};
 function renderRateCfg(){const r=curRate(),t=todayISO();$('#rateNow').textContent=r?'Bs '+fmtRate(r)+' por $':'Sin tasa todavía';
@@ -1864,7 +1866,7 @@ document.querySelectorAll('.overlay').forEach(o=>{new MutationObserver(syncLock)
 document.querySelectorAll('.field').forEach(f=>{const l=f.querySelector('label'),i=f.querySelector('input,select,textarea');if(l&&i&&i.id&&!l.htmlFor)l.htmlFor=i.id;});
 Object.entries({fType:'Filtrar por tipo',fOwner:'Filtrar por titular',fAcct:'Filtrar por cuenta'}).forEach(([id,t])=>{const e=document.getElementById(id);if(e&&!e.getAttribute('aria-label'))e.setAttribute('aria-label',t);});
 /* ===== Aviso de versión nueva ===== */
-const BUILD='2026-12-15h',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
+const BUILD='2026-12-15i',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
 async function checkUpdate(){if(Date.now()-UPD_AT<10*60000)return;UPD_AT=Date.now();
   try{const t=await (await fetch(APP_URL+'index.html?t='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);
     if(m&&m[1]!==BUILD&&!$('#updBar')){const b=document.createElement('div');b.id='updBar';b.className='updbar';
@@ -1880,7 +1882,7 @@ function fxParse(t){t=String(t||'').replace(/[^\d.,-]/g,'');if(!t)return NaN;con
   const g=t.split('.');if(g.length>1&&g.slice(1).every(x=>x.length===3))return +g.join('');return +t;}
 const fxFmt=v=>isFinite(v)?v.toLocaleString('es-VE',{minimumFractionDigits:2,maximumFractionDigits:2}):'';
 /* historial: BCV y paralelo de DolarApi; USDT, peso y euro/$ de los días en que se abrió la app */
-let HIST=(()=>{try{return JSON.parse(localStorage.getItem('mf_fxhist'))||null}catch(e){return null}})();
+let HIST=(()=>{try{return JSON.parse(localStorage.getItem('mf_fxhist2'))||null}catch(e){return null}})();
 const FXSNAP=(()=>{try{return JSON.parse(localStorage.getItem('mf_fxsnap'))||{}}catch(e){return{}}})();
 function fxSnap(){if(!LIVE)return;const t=todayISO(),o=FXSNAP[t]||{};if(LIVE.usdt&&!LIVE.usdt.approx)o.usdt=LIVE.usdt.v;if(LIVE.cop)o.cop=LIVE.cop.v;if(LIVE.eurusd)o.eurusd=LIVE.eurusd.v;FXSNAP[t]=o;
   const ks=Object.keys(FXSNAP).sort();ks.slice(0,Math.max(0,ks.length-500)).forEach(k=>delete FXSNAP[k]);try{localStorage.setItem('mf_fxsnap',JSON.stringify(FXSNAP));}catch(e){}}
@@ -1888,9 +1890,9 @@ async function loadHist(){if(HIST&&Date.now()-(HIST._at||0)<6*3600000)return HIS
   const get=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
   const[d,e]=await Promise.all([get('https://ve.dolarapi.com/v1/historicos/dolares'),get('https://ve.dolarapi.com/v1/historicos/euros')]);
   if(!Array.isArray(d))return HIST;const H={_at:Date.now(),oficial:{},paralelo:{},eur:{},eurp:{}};
-  d.forEach(x=>{if(H[x.fuente]&&+x.promedio>0)H[x.fuente][x.fecha]=Math.round(x.promedio*100)/100;});
-  if(Array.isArray(e))e.forEach(x=>{const k=x.fuente==='oficial'?'eur':x.fuente==='paralelo'?'eurp':null;if(k&&+x.promedio>0)H[k][x.fecha]=Math.round(x.promedio*100)/100;});
-  HIST=H;try{localStorage.setItem('mf_fxhist',JSON.stringify(H));}catch(e){}return H;}
+  d.forEach(x=>{if(H[x.fuente]&&+x.promedio>0)H[x.fuente][x.fecha]=+x.promedio;});
+  if(Array.isArray(e))e.forEach(x=>{const k=x.fuente==='oficial'?'eur':x.fuente==='paralelo'?'eurp':null;if(k&&+x.promedio>0)H[k][x.fecha]=+x.promedio;});
+  HIST=H;try{localStorage.setItem('mf_fxhist2',JSON.stringify(H));}catch(e){}return H;}
 function onOrBefore(map,date,maxDays=5){if(!map)return null;let best=null;for(const k in map)if(k<=date&&(!best||k>best))best=k;
   if(!best||(new Date(date)-new Date(best))/864e5>maxDays)return null;return{v:map[best],d:best+'T12:00:00',day:best};}
 function R(){if(!FX.date)return LIVE||{};const H=HIST||{},o={},D=FX.date;
@@ -1999,7 +2001,7 @@ function fxShare(){const info=fxShareInfo();if(!info){toast('Escribe un monto pr
   if(file&&navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],text:info.text}).catch(fail);
   else if(navigator.share)navigator.share({text:info.text}).catch(fail);
   else{fxCopyText(info.text);if(file){const l=document.createElement('a');l.href=URL.createObjectURL(file);l.download=file.name;document.body.appendChild(l);l.click();setTimeout(()=>URL.revokeObjectURL(l.href),4000);}}}
-function fxUseToday(){const r=fxBs();if(!(r>0))return;if(!FX.date){setTodayRate(r);return;}DB.rates[FX.date]=Math.round(r*100)/100;save();toast('Tasa guardada','Bs '+fmtRate(r)+' · '+fxDayLbl(FX.date));}
+function fxUseToday(){const r=fxBs();if(!(r>0))return;if(!FX.date){setTodayRate(r);return;}DB.rates[FX.date]=r8(r);save();toast('Tasa guardada','Bs '+fmtRate(r)+' · '+fxDayLbl(FX.date));}
 $('#fxA').addEventListener('input',()=>{FX.last='a';fxCalc();});$('#fxB').addEventListener('input',()=>{FX.last='b';fxCalc();});
 $('#fxFrom').addEventListener('change',()=>{if($('#fxFrom').value===$('#fxTo').value){$('#fxTo').value=FX.from;}fxCalc();});
 $('#fxTo').addEventListener('change',()=>{if($('#fxTo').value===$('#fxFrom').value){$('#fxFrom').value=FX.to;}fxCalc();});
