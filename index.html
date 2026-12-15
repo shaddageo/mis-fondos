@@ -499,6 +499,17 @@ html.auth,html.auth body{overflow:hidden;height:100%}
 .fxswap .i{width:18px;height:18px;transform:rotate(90deg)}
 .fxswap.spin{animation:spin180 .45s cubic-bezier(.3,1.4,.5,1)}
 @keyframes spin180{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(180deg)}}
+.fxcopy{flex:none;width:40px;height:40px;border:0;border-radius:12px;background:transparent;color:var(--ink-3);display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s,transform .12s}
+.fxcopy svg{width:19px;height:19px}
+.fxcopy:active{transform:scale(.9)}.fxcopy:hover{background:var(--surface)}
+.fxcopy.ok{color:var(--ink-pos);background:var(--t-green)}
+.fxrow input{padding-right:2px!important}
+.fxacts{display:flex;justify-content:center;margin-top:12px}
+.fxreset{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 16px;font:inherit;font-weight:800;font-size:13px;color:var(--ink);cursor:pointer;transition:transform .12s,border-color .2s}
+.fxreset svg{width:16px;height:16px}
+.fxreset:active{transform:scale(.95)}
+.fxreset.spin svg{animation:rspin .5s cubic-bezier(.3,1.3,.5,1)}
+@keyframes rspin{from{transform:rotate(0)}to{transform:rotate(-360deg)}}
 .fxusing{margin-top:12px;font-size:13px;color:var(--ink-2);text-align:center;min-height:18px}
 .fxcmp{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
 .fxcmp small{flex-basis:100%;text-align:center;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
@@ -972,10 +983,11 @@ comisión 30
     <div class="fxrates hscroll" id="fxRates"></div>
     <div id="fxMineBox"></div>
     <div class="fxbox">
-      <div class="fxrow"><label class="fxcur"><select id="fxFrom" aria-label="Moneda que tienes"></select></label><input id="fxA" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Monto"></div>
+      <div class="fxrow"><label class="fxcur"><select id="fxFrom" aria-label="Moneda que tienes"></select></label><input id="fxA" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Monto"><button type="button" class="fxcopy" onclick="fxCopyOne('A')" aria-label="Copiar este monto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
       <button type="button" class="fxswap" onclick="fxSwap()" aria-label="Invertir monedas"><svg class="i"><use href="#i-swap"/></svg></button>
-      <div class="fxrow"><label class="fxcur"><select id="fxTo" aria-label="Moneda que quieres"></select></label><input id="fxB" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Resultado"></div>
+      <div class="fxrow"><label class="fxcur"><select id="fxTo" aria-label="Moneda que quieres"></select></label><input id="fxB" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Resultado"><button type="button" class="fxcopy" onclick="fxCopyOne('B')" aria-label="Copiar este monto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
     </div>
+    <div class="fxacts"><button type="button" class="fxreset" onclick="fxReset()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Reiniciar</button></div>
     <div class="fxusing" id="fxUsing"></div>
     <div class="fxcmp" id="fxCompare"></div>
     <div class="fxstatus" id="fxStatus"></div>
@@ -1818,7 +1830,7 @@ function syncLock(){const open=!!document.querySelector('.overlay.open'),b=docum
 document.querySelectorAll('.overlay').forEach(o=>{new MutationObserver(syncLock).observe(o,{attributes:true,attributeFilter:['class']});
   o.addEventListener('touchmove',e=>{if(e.target.closest('.hscroll,input,textarea,select'))return;const b=e.target.closest('.mbody');if(b&&b.scrollHeight>b.clientHeight+1)return;if(e.cancelable)e.preventDefault();},{passive:false});});
 /* ===== Aviso de versión nueva ===== */
-const BUILD='2026-12-15c',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
+const BUILD='2026-12-15d',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
 async function checkUpdate(){if(Date.now()-UPD_AT<10*60000)return;UPD_AT=Date.now();
   try{const t=await (await fetch(APP_URL+'index.html?t='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);
     if(m&&m[1]!==BUILD&&!$('#updBar')){const b=document.createElement('div');b.id='updBar';b.className='updbar';
@@ -1913,6 +1925,10 @@ function fxCopy(){const A=$('#fxA').value,B=$('#fxB').value;if(!A||!B){toast('Es
   const has=c=>FX.from===c||FX.to===c,bs=has('VES'),eur=has('EUR');
   const t=`${A} ${FXC[FX.from].s} = ${B} ${FXC[FX.to].s}`+(bs?` (tasa ${SRC_LBL[FX.src]} Bs ${fmtRate(eur?fxBsEur():fxBs())}${eur?' por €':''})`:'')+(has('COP')&&R().cop?` (${fmtRate(R().cop.v)} COP por $)`:'')+(FX.date?` · ${fxDayLbl(FX.date)}`:'');
   (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copiado',t)).catch(()=>{prompt('Copia este texto:',t);});}
+function fxCopyOne(w){const el=$('#fx'+w),v=el.value;if(!v){toast('Escribe un monto primero');return;}const c=FX[w==='A'?'from':'to'];
+  const done=()=>{toast('Copiado',v+' '+FXC[c].s);const b=el.parentElement.querySelector('.fxcopy');b.classList.add('ok');setTimeout(()=>b.classList.remove('ok'),1200);};
+  (navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(done).catch(()=>{prompt('Copia este monto:',v);});}
+function fxReset(){$('#fxA').value='';$('#fxB').value='';FX.a='';FX.b='';FX.last='a';fxCalc();const b=$('.fxreset');b.classList.remove('spin');void b.offsetWidth;b.classList.add('spin');$('#fxA').focus();}
 function fxUseToday(){const r=fxBs();if(!(r>0))return;if(!FX.date){setTodayRate(r);return;}DB.rates[FX.date]=Math.round(r*100)/100;save();toast('Tasa guardada','Bs '+fmtRate(r)+' · '+fxDayLbl(FX.date));}
 $('#fxA').addEventListener('input',()=>{FX.last='a';fxCalc();});$('#fxB').addEventListener('input',()=>{FX.last='b';fxCalc();});
 $('#fxFrom').addEventListener('change',()=>{if($('#fxFrom').value===$('#fxTo').value){$('#fxTo').value=FX.from;}fxCalc();});
