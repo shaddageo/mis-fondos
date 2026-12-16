@@ -671,6 +671,10 @@ body.locked{position:fixed;left:0;right:0;overflow:hidden}
 @media (max-width:600px){.qrow{justify-content:flex-start}.qrow .qa{flex:0 0 calc((100% - 30px)/4.4)}}
 body.no-friend .qrow .qa{flex:1 0 64px}
 /* calculadora: día, carrusel de tasas */
+.fxdright{display:flex;align-items:center;gap:10px}
+.fxrefresh{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;color:var(--blue,#2456c9);cursor:pointer}
+.fxrefresh svg{width:16px;height:16px}.fxrefresh.busy svg{animation:fxspin .8s linear infinite}.fxrefresh:disabled{opacity:.7}
+@keyframes fxspin{to{transform:rotate(360deg)}}
 .fxdate{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .fxday{position:relative;display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer;color:var(--ink)}
 .fxday .car{color:var(--ink-3);font-size:11px}
@@ -997,7 +1001,7 @@ comisión 30
 <!-- Modal cuenta -->
 <div class="overlay" id="fxModal" onclick="if(event.target===this)closeModal('fxModal')">
   <div class="modal fxm"><div class="grab"></div><div class="mhead"><h3>💱 Calculadora de cambio</h3><button class="xbtn" type="button" onclick="closeModal('fxModal')" aria-label="Cerrar">×</button></div><div class="mbody">
-    <div class="fxdate"><label class="fxday">📅 <b id="fxDayLbl">Hoy</b><span class="car">▾</span><input type="date" id="fxDateIn" aria-label="Ver tasas de otro día" onchange="fxSetDate(this.value)"></label><button type="button" class="link hidden" id="fxToday" onclick="fxSetDate('')">Volver a hoy</button></div>
+    <div class="fxdate"><label class="fxday">📅 <b id="fxDayLbl">Hoy</b><span class="car">▾</span><input type="date" id="fxDateIn" aria-label="Ver tasas de otro día" onchange="fxSetDate(this.value)"></label><span class="fxdright"><button type="button" class="link hidden" id="fxToday" onclick="fxSetDate('')">Volver a hoy</button><button type="button" class="fxrefresh" id="fxRefresh" onclick="fxRefresh()" aria-label="Actualizar tasas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span>Actualizar</span></button></span></div>
     <div class="fxrates hscroll" id="fxRates"></div>
     <div id="fxMineBox"></div>
     <div class="fxbox">
@@ -1811,6 +1815,7 @@ async function fetchRates(){const get=u=>{const c=new AbortController();const t=
     else if(L.paralelo&&(!L.usdt||L.usdt.approx||Date.now()-new Date(L.usdt.d)>24*3600000)){L.usdt={v:L.paralelo.v,d:L.paralelo.d,approx:true};}}
   if(er&&er.rates&&+er.rates.COP>0){L.cop={v:+er.rates.COP,d:new Date((er.time_last_update_unix||Date.now()/1000)*1000).toISOString()};ok=true;}
   else{const co=await get('https://co.dolarapi.com/v1/cotizaciones/usd');if(co&&+co.compra>0){L.cop={v:(+co.compra+(+co.venta||+co.compra))/2,d:co.fechaActualizacion};ok=true;}}
+  if(er&&er.rates&&+er.rates.PEN>0){L.pen={v:+er.rates.PEN,d:new Date((er.time_last_update_unix||Date.now()/1000)*1000).toISOString()};ok=true;}
   if(!ok)return null;L._at=Date.now();LIVE=L;try{localStorage.setItem('mf_fx',JSON.stringify(L));}catch(e){}try{fxSnap();}catch(e){}return LIVE;}
 async function autoRate(){if(CLOUD&&(!USER||!PULLED))return;if(Date.now()-RATE_TRY<60000&&LIVE)return;RATE_TRY=Date.now();const t=todayISO();
   const L=await fetchRates();if(TAB==='cfg')renderRateCfg();
@@ -1866,14 +1871,15 @@ document.querySelectorAll('.overlay').forEach(o=>{new MutationObserver(syncLock)
 document.querySelectorAll('.field').forEach(f=>{const l=f.querySelector('label'),i=f.querySelector('input,select,textarea');if(l&&i&&i.id&&!l.htmlFor)l.htmlFor=i.id;});
 Object.entries({fType:'Filtrar por tipo',fOwner:'Filtrar por titular',fAcct:'Filtrar por cuenta'}).forEach(([id,t])=>{const e=document.getElementById(id);if(e&&!e.getAttribute('aria-label'))e.setAttribute('aria-label',t);});
 /* ===== Aviso de versión nueva ===== */
-const BUILD='2026-12-15i',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
+const BUILD='2026-12-16a',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
 async function checkUpdate(){if(Date.now()-UPD_AT<10*60000)return;UPD_AT=Date.now();
   try{const t=await (await fetch(APP_URL+'index.html?t='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);
     if(m&&m[1]!==BUILD&&!$('#updBar')){const b=document.createElement('div');b.id='updBar';b.className='updbar';
       b.innerHTML=`<span>✨ Hay una versión nueva de Mis Fondos</span><button type="button" onclick="${location.href.startsWith(APP_URL)?'location.reload()':`location.href='${APP_URL}'`}">Actualizar</button>`;document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkUpdate,4000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate();});
 /* ===== Calculadora de cambio ===== */
-const FXC={USD:{l:'$ Dólar',s:'$'},USDT:{l:'₮ USDT',s:'USDT'},VES:{l:'Bs Bolívar',s:'Bs'},EUR:{l:'€ Euro',s:'€'},COP:{l:'🇨🇴 Peso col.',s:'COP'}};
+const FXC={USD:{l:'$ Dólar',s:'$'},USDT:{l:'₮ USDT',s:'USDT'},VES:{l:'Bs Bolívar',s:'Bs'},EUR:{l:'€ Euro',s:'€'},COP:{l:'🇨🇴 Peso col.',s:'COP'},PEN:{l:'🇵🇪 Sol peruano',s:'PEN'}};
+const LATK={COP:'cop',PEN:'pen'},isLat=c=>!!LATK[c],LATN={cop:'peso',pen:'sol'};
 let FX=(()=>{try{return JSON.parse(localStorage.getItem('mf_fxs'))||null}catch(e){return null}})()||{from:'USD',to:'VES',src:'usdt',mine:'',a:'100',last:'a'};FX.date=null;
 const fxSave=()=>{try{const{date,...k}=FX;localStorage.setItem('mf_fxs',JSON.stringify(k));}catch(e){}};
 function fxParse(t){t=String(t||'').replace(/[^\d.,-]/g,'');if(!t)return NaN;const c=t.lastIndexOf(','),d=t.lastIndexOf('.');
@@ -1884,7 +1890,7 @@ const fxFmt=v=>isFinite(v)?v.toLocaleString('es-VE',{minimumFractionDigits:2,max
 /* historial: BCV y paralelo de DolarApi; USDT, peso y euro/$ de los días en que se abrió la app */
 let HIST=(()=>{try{return JSON.parse(localStorage.getItem('mf_fxhist2'))||null}catch(e){return null}})();
 const FXSNAP=(()=>{try{return JSON.parse(localStorage.getItem('mf_fxsnap'))||{}}catch(e){return{}}})();
-function fxSnap(){if(!LIVE)return;const t=todayISO(),o=FXSNAP[t]||{};if(LIVE.usdt&&!LIVE.usdt.approx)o.usdt=LIVE.usdt.v;if(LIVE.cop)o.cop=LIVE.cop.v;if(LIVE.eurusd)o.eurusd=LIVE.eurusd.v;FXSNAP[t]=o;
+function fxSnap(){if(!LIVE)return;const t=todayISO(),o=FXSNAP[t]||{};if(LIVE.usdt&&!LIVE.usdt.approx)o.usdt=LIVE.usdt.v;if(LIVE.cop)o.cop=LIVE.cop.v;if(LIVE.pen)o.pen=LIVE.pen.v;if(LIVE.eurusd)o.eurusd=LIVE.eurusd.v;FXSNAP[t]=o;
   const ks=Object.keys(FXSNAP).sort();ks.slice(0,Math.max(0,ks.length-500)).forEach(k=>delete FXSNAP[k]);try{localStorage.setItem('mf_fxsnap',JSON.stringify(FXSNAP));}catch(e){}}
 async function loadHist(){if(HIST&&Date.now()-(HIST._at||0)<6*3600000)return HIST;
   const get=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
@@ -1897,11 +1903,11 @@ function onOrBefore(map,date,maxDays=5){if(!map)return null;let best=null;for(co
   if(!best||(new Date(date)-new Date(best))/864e5>maxDays)return null;return{v:map[best],d:best+'T12:00:00',day:best};}
 function R(){if(!FX.date)return LIVE||{};const H=HIST||{},o={},D=FX.date;
   ['oficial','paralelo','eur','eurp'].forEach(k=>{const r=onOrBefore(H[k],D);if(r)o[k]=r;});
-  ['usdt','cop','eurusd'].forEach(k=>{const m={};for(const d in FXSNAP)if(FXSNAP[d][k])m[d]=FXSNAP[d][k];const r=onOrBefore(m,D,2);if(r)o[k]=r;});return o;}
+  ['usdt','cop','pen','eurusd'].forEach(k=>{const m={};for(const d in FXSNAP)if(FXSNAP[d][k])m[d]=FXSNAP[d][k];const r=onOrBefore(m,D,2);if(r)o[k]=r;});return o;}
 function fxEurUsd(){const L=R();return L.eurusd?.v||(L.oficial?.v&&L.eur?.v?L.eur.v/L.oficial.v:0);}
 function fxBs(src){src=src||FX.src;if(src==='mine')return fxParse(FX.mine)||0;const L=R();return L[src]?.v||(!FX.date&&src===DB.rateSrc?curRate():0)||0;}
 function fxBsEur(src){src=src||FX.src;const L=R();if(src==='oficial'&&L.eur?.v)return L.eur.v;if(src==='paralelo'&&L.eurp?.v)return L.eurp.v;const b=fxBs(src),e=fxEurUsd();return b&&e?b*e:0;}
-function fxUsd(c,src){if(c==='USD'||c==='USDT')return 1;if(c==='EUR')return fxEurUsd();if(c==='COP'){const v=R().cop?.v;return v?1/v:0;}const b=fxBs(src);return b?1/b:0;}
+function fxUsd(c,src){if(c==='USD'||c==='USDT')return 1;if(c==='EUR')return fxEurUsd();if(isLat(c)){const v=R()[LATK[c]]?.v;return v?1/v:0;}const b=fxBs(src);return b?1/b:0;}
 function fxConv(v,from,to,src){if(from===to)return v;if(from==='EUR'&&to==='VES'){const r=fxBsEur(src);return r?v*r:NaN;}if(from==='VES'&&to==='EUR'){const r=fxBsEur(src);return r?v/r:NaN;}
   const a=fxUsd(from,src),b=fxUsd(to,src);if(!(a>0&&b>0))return NaN;return v*a/b;}
 function fxAgo(iso){if(!iso)return'';const d=new Date(iso),m=(Date.now()-d)/60000;if(d.getHours()===0&&d.getMinutes()===0)return d.toDateString()===new Date().toDateString()?'hoy':d.toLocaleDateString('es',{day:'numeric',month:'short'});if(m<1)return'ahora';if(m<60)return'hace '+Math.round(m)+' min';
@@ -1909,39 +1915,39 @@ function fxAgo(iso){if(!iso)return'';const d=new Date(iso),m=(Date.now()-d)/6000
 const fxDayLbl=iso=>{const d=new Date(iso+'T12:00:00');const s=d.toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short',year:d.getFullYear()!==new Date().getFullYear()?'numeric':undefined});return s.charAt(0).toUpperCase()+s.slice(1);};
 function openFx(){['fxFrom','fxTo'].forEach(id=>$('#'+id).innerHTML=Object.entries(FXC).map(([k,o])=>`<option value="${k}">${o.l}</option>`).join(''));
   FX.date=null;$('#fxFrom').value=FX.from;$('#fxTo').value=FX.to;if(FX.last==='b'){$('#fxB').value=FX.b||'';}else $('#fxA').value=FX.a||'';
-  renderFx();$('#fxModal').classList.add('open');$('#fxRates').scrollLeft=0;if(!LIVE||!LIVE.usdt||LIVE.usdt.approx||!LIVE.cop||!LIVE.eur||Date.now()-(LIVE._at||0)>5*60000){RATE_TRY=0;autoRate();}}
+  renderFx();$('#fxModal').classList.add('open');$('#fxRates').scrollLeft=0;if(!LIVE||!LIVE.usdt||LIVE.usdt.approx||!LIVE.cop||!LIVE.pen||!LIVE.eur||Date.now()-(LIVE._at||0)>5*60000){RATE_TRY=0;autoRate();}}
 async function fxSetDate(v){const t=todayISO();FX.date=v&&v<t?v:null;$('#fxDateIn').value=FX.date||t;renderFx();if(FX.date&&(!HIST||Date.now()-(HIST._at||0)>6*3600000)){await loadHist();renderFx();}}
 function renderFx(){const L=R(),past=!!FX.date,loading=past?!HIST:!LIVE;
   $('#fxDayLbl').textContent=past?fxDayLbl(FX.date):'Hoy · '+new Date().toLocaleDateString('es',{day:'numeric',month:'short'});
   $('#fxDateIn').max=todayISO();$('#fxToday').classList.toggle('hidden',!past);$('.fxdate').classList.toggle('past',past);
   const card=(k,name,sub,pre)=>{const v=L[k]?.v,ap=L[k]?.approx;return `<button type="button" class="fxr" data-k="${k}" onclick="fxCard('${k}')">
     <small>${name}</small><b>${v?(ap?'≈ ':'')+pre+fmtRate(v):loading?'<span class="fxload"></span>':'<span class="muted">—</span>'}</b><span>${v?(ap?'promedio aprox.':sub)+(past?(L[k].day&&L[k].day!==FX.date?' · del '+fxDayLbl(L[k].day):''):' · '+fxAgo(L[k].d)):loading?'buscando…':past?'sin datos ese día':'sin datos'}</span><i class="ok">✓</i></button>`;};
-  $('#fxRates').innerHTML=card('oficial','Dólar BCV','Bs por $','Bs ')+card('paralelo','Paralelo','Bs por $','Bs ')+card('usdt','USDT (P2P)','promedio P2P','Bs ')+card('eur','Euro BCV','Bs por €','Bs ')+card('cop','Peso col.','COP por $','');
-  if(!$('#fxMine')||document.activeElement!==$('#fxMine'))$('#fxMineBox').innerHTML=`<div class="fxmine"><button type="button" onclick="fxSrc('mine')">✏️ Mi tasa</button><input id="fxMine" inputmode="decimal" placeholder="Bs por $ que acordaste" value="${esc(FX.mine||'')}" oninput="FX.mine=this.value;if(FX.src!=='mine'){FX.src='mine';if(FX.from!=='VES'&&FX.to!=='VES')fxSet(FX.from==='COP'?'from':'to','VES');}fxCalc()"></div>`;
+  $('#fxRates').innerHTML=card('oficial','Dólar BCV','Bs por $','Bs ')+card('paralelo','Paralelo','Bs por $','Bs ')+card('usdt','USDT (P2P)','promedio P2P','Bs ')+card('eur','Euro BCV','Bs por €','Bs ')+card('cop','Peso col.','COP por $','')+card('pen','Sol peruano','PEN por $','');
+  if(!$('#fxMine')||document.activeElement!==$('#fxMine'))$('#fxMineBox').innerHTML=`<div class="fxmine"><button type="button" onclick="fxSrc('mine')">✏️ Mi tasa</button><input id="fxMine" inputmode="decimal" placeholder="Bs por $ que acordaste" value="${esc(FX.mine||'')}" oninput="FX.mine=this.value;if(FX.src!=='mine'){FX.src='mine';if(FX.from!=='VES'&&FX.to!=='VES')fxSet(isLat(FX.from)?'from':'to','VES');}fxCalc()"></div>`;
   fxCalc();}
 function fxMark(){const has=c=>FX.from===c||FX.to===c,ves=has('VES');
-  document.querySelectorAll('#fxRates .fxr').forEach(b=>{const k=b.dataset.k;b.classList.toggle('sel',k==='cop'?has('COP'):k==='eur'?has('EUR'):(ves&&FX.src===k));});
+  document.querySelectorAll('#fxRates .fxr').forEach(b=>{const k=b.dataset.k;b.classList.toggle('sel',k==='cop'?has('COP'):k==='pen'?has('PEN'):k==='eur'?has('EUR'):(ves&&FX.src===k));});
   $('#fxMineBox .fxmine')?.classList.toggle('sel',ves&&FX.src==='mine');}
 function fxShowSel(){setTimeout(()=>{const c=$('#fxRates'),b=c.querySelector('.fxr.sel');if(!b)return;const l=b.offsetLeft-c.offsetLeft,r=l+b.offsetWidth;if(l<c.scrollLeft||r>c.scrollLeft+c.clientWidth*.88)c.scrollTo({left:Math.max(0,l-8),behavior:'smooth'});},40);}
 function fxSet(side,c){FX[side]=c;$(side==='from'?'#fxFrom':'#fxTo').value=c;}
 const fxOther=s=>s==='from'?'to':'from';
-function fxCard(k){if(k==='cop')return fxPick('COP');if(k==='eur')return fxPickEur();fxSrc(k);}
+function fxCard(k){if(k==='cop'||k==='pen')return fxPick(k.toUpperCase());if(k==='eur')return fxPickEur();fxSrc(k);}
 function fxSrc(k){FX.src=k;
-  if(FX.from!=='VES'&&FX.to!=='VES')fxSet(FX.from==='COP'?'from':'to','VES');
-  const vs=FX.from==='VES'?'from':'to',os=fxOther(vs);if(FX[os]==='VES'||FX[os]==='COP')fxSet(os,'USD');
+  if(FX.from!=='VES'&&FX.to!=='VES')fxSet(isLat(FX.from)?'from':'to','VES');
+  const vs=FX.from==='VES'?'from':'to',os=fxOther(vs);if(FX[os]==='VES'||isLat(FX[os]))fxSet(os,'USD');
   if(k==='usdt'&&FX[os]==='USD')fxSet(os,'USDT');else if((k==='oficial'||k==='paralelo')&&FX[os]==='USDT')fxSet(os,'USD');
   fxSave();renderFx();fxShowSel();if(k==='mine')setTimeout(()=>{const i=$('#fxMine');i.focus();try{i.setSelectionRange(i.value.length,i.value.length);}catch(e){}},30);}
 function fxPickEur(){if(FX.from!=='EUR'&&FX.to!=='EUR'){const vs=FX.from==='VES'?'from':FX.to==='VES'?'to':null;if(vs)fxSet(fxOther(vs),'EUR');else{fxSet('from','EUR');fxSet('to','VES');}}
   if(FX.src==='usdt'||FX.src==='mine')FX.src='oficial';fxSave();renderFx();fxShowSel();}
-function fxPick(){if(FX.from!=='COP'&&FX.to!=='COP')fxSet(FX.from==='VES'?'from':'to','COP');
-  const cs=FX.from==='COP'?'from':'to',os=fxOther(cs);if(FX[os]==='COP'||FX[os]==='VES')fxSet(os,'USD');fxSave();fxCalc();fxShowSel();}
+function fxPick(c){c=c||'COP';if(FX.from!==c&&FX.to!==c)fxSet(FX.from==='VES'||isLat(FX.from)?'from':'to',c);
+  const cs=FX.from===c?'from':'to',os=fxOther(cs);if(isLat(FX[os])||FX[os]==='VES')fxSet(os,'USD');fxSave();fxCalc();fxShowSel();}
 function fxCalc(){FX.from=$('#fxFrom').value;FX.to=$('#fxTo').value;const has=c=>FX.from===c||FX.to===c,bs=has('VES'),cop=has('COP'),eur=has('EUR');
   if(FX.last==='a'){const v=fxParse($('#fxA').value);FX.a=$('#fxA').value;const r=fxConv(v,FX.from,FX.to);$('#fxB').value=$('#fxA').value&&isFinite(r)?fxFmt(r):'';}
   else{const v=fxParse($('#fxB').value);FX.b=$('#fxB').value;const r=fxConv(v,FX.to,FX.from);$('#fxA').value=$('#fxB').value&&isFinite(r)?fxFmt(r):'';}
   const parts=[];
   if(bs&&eur){const r=fxBsEur();parts.push(r?`Tasa ${SRC_LBL[FX.src]}: <b>Bs ${fmtRate(r)}</b> por €`:`<span class="neg">Falta la tasa del euro</span>`);}
   else if(bs){const r=fxBs();parts.push(r?`Tasa ${SRC_LBL[FX.src]}: <b>Bs ${fmtRate(r)}</b> por ${FX.src==='usdt'?'USDT':'$'}`:`<span class="neg">Falta la tasa ${SRC_LBL[FX.src]}${FX.date?' ese día':''}</span>`);}
-  if(cop){const rc=R().cop?.v;parts.push(rc?`<b>${fmtRate(rc)} COP</b> por $`:`<span class="neg">Falta la tasa del peso${FX.date?' ese día':''}</span>`);}
+  Object.keys(LATK).filter(has).forEach(c=>{const k=LATK[c],rc=R()[k]?.v;parts.push(rc?`<b>${fmtRate(rc)} ${c}</b> por $`:`<span class="neg">Falta la tasa del ${LATN[k]}${FX.date?' ese día':''}</span>`);});
   if(eur&&!bs){const e=fxEurUsd();parts.push(e?`1 € = <b>$${fmtRate(e)}</b>`:`<span class="neg">Falta la tasa del euro</span>`);}
   if(has('USD')&&has('USDT'))parts.push('1 USDT ≈ 1 $');
   if(FX.from===FX.to)parts.push('Elige dos monedas distintas');
@@ -1949,17 +1955,21 @@ function fxCalc(){FX.from=$('#fxFrom').value;FX.to=$('#fxTo').value;const has=c=
   const v=fxParse(FX.last==='a'?$('#fxA').value:$('#fxB').value);
   if(bs&&v>0){const outC=FX.last==='a'?FX.to:FX.from,inC=FX.last==='a'?FX.from:FX.to,L=R();
     const ks=['oficial','paralelo','usdt'].filter(k=>k!==FX.src&&L[k]&&!(eur&&k==='usdt'&&!fxEurUsd()));
-    $('#fxCompare').innerHTML=ks.length?'<small>Con las otras tasas</small>'+ks.map(k=>`<button type="button" onclick="fxSrc('${k}')"><span>${SRC_LBL[k]}</span><b>${FXC[outC].s} ${fxFmt(fxConv(v,inC,outC,k))}</b></button>`).join(''):'';}
+    $('#fxCompare').innerHTML=ks.length?`<small>Tus ${esc(FX.last==='a'?$('#fxA').value:$('#fxB').value)} ${FXC[inC].s} con otra tasa darían</small>`+ks.map(k=>{const rt=eur?fxBsEur(k):fxBs(k);return `<button type="button" onclick="fxSrc('${k}')"><span>${SRC_LBL[k]} · Bs ${fmtRate(rt)}</span><b>${FXC[outC].s} ${fxFmt(fxConv(v,inC,outC,k))}</b></button>`;}).join(''):'';}
   else $('#fxCompare').innerHTML='';
   const canUse=bs&&!eur&&fxBs()>0;$('#fxUse').classList.toggle('hidden',!canUse);$('#fxUse').textContent=FX.date?'Guardar como tasa del '+fxDayLbl(FX.date):'Usar como tasa de hoy';
-  const at=LIVE?._at;$('#fxStatus').innerHTML=FX.date?`📅 BCV, paralelo y euro: historial oficial de DolarApi. USDT y peso: solo de los días en que abriste la app.`
+  const at=LIVE?._at;$('#fxStatus').innerHTML=FX.date?`📅 BCV, paralelo y euro: historial oficial de DolarApi. USDT, peso y sol: solo de los días en que abriste la app.`
     :!at?'⚠️ Sin tasas todavía. Revisa tu conexión.':(navigator.onLine===false||Date.now()-at>6*3600000)?`⚠️ Sin conexión · usando las tasas guardadas ${fxAgo(new Date(at).toISOString())}`:`🟢 Tasas actualizadas ${fxAgo(new Date(at).toISOString())} · <button type="button" class="link" onclick="RATE_TRY=0;autoRate()">Actualizar</button>`;
   fxMark();fxSave();}
+async function fxRefresh(){const b=$('#fxRefresh');if(b.disabled)return;b.disabled=true;b.classList.add('busy');
+  try{RATE_TRY=0;if(LIVE)LIVE._at=0;await autoRate();if(FX.date){if(HIST)HIST._at=0;await loadHist();}renderFx();
+    toast(LIVE&&Date.now()-(LIVE._at||0)<60000?'Tasas actualizadas':'No se pudo actualizar',LIVE&&Date.now()-(LIVE._at||0)<60000?'Ya tienes los valores más recientes':'Revisa tu conexión');}
+  finally{b.disabled=false;b.classList.remove('busy');}}
 function fxSwap(){const f=FX.from;FX.from=FX.to;FX.to=f;$('#fxFrom').value=FX.from;$('#fxTo').value=FX.to;const a=$('#fxA').value,b=$('#fxB').value;$('#fxA').value=b;$('#fxB').value=a;FX.last=FX.last==='a'?'b':'a';
   const sw=$('.fxswap');sw.classList.remove('spin');void sw.offsetWidth;sw.classList.add('spin');fxCalc();}
 function fxCopy(){const A=$('#fxA').value,B=$('#fxB').value;if(!A||!B){toast('Escribe un monto primero');return;}
   const has=c=>FX.from===c||FX.to===c,bs=has('VES'),eur=has('EUR');
-  const t=`${A} ${FXC[FX.from].s} = ${B} ${FXC[FX.to].s}`+(bs?` (tasa ${SRC_LBL[FX.src]} Bs ${fmtRate(eur?fxBsEur():fxBs())}${eur?' por €':''})`:'')+(has('COP')&&R().cop?` (${fmtRate(R().cop.v)} COP por $)`:'')+(FX.date?` · ${fxDayLbl(FX.date)}`:'');
+  const t=`${A} ${FXC[FX.from].s} = ${B} ${FXC[FX.to].s}`+(bs?` (tasa ${SRC_LBL[FX.src]} Bs ${fmtRate(eur?fxBsEur():fxBs())}${eur?' por €':''})`:'')+Object.keys(LATK).filter(c=>has(c)&&R()[LATK[c]]).map(c=>` (${fmtRate(R()[LATK[c]].v)} ${c} por $)`).join('')+(FX.date?` · ${fxDayLbl(FX.date)}`:'');
   (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copiado',t)).catch(()=>{prompt('Copia este texto:',t);});}
 function fxCopyOne(w){const el=$('#fx'+w),v=el.value;if(!v){toast('Escribe un monto primero');return;}const c=FX[w==='A'?'from':'to'];
   const done=()=>{toast('Copiado',v+' '+FXC[c].s);const b=el.parentElement.querySelector('.fxcopy');b.classList.add('ok');setTimeout(()=>b.classList.remove('ok'),1200);};
@@ -1967,9 +1977,9 @@ function fxCopyOne(w){const el=$('#fx'+w),v=el.value;if(!v){toast('Escribe un mo
 function fxReset(){$('#fxA').value='';$('#fxB').value='';FX.a='';FX.b='';FX.last='a';fxCalc();const b=$('.fxreset');b.classList.remove('spin');void b.offsetWidth;b.classList.add('spin');$('#fxA').focus();}
 /* ===== Compartir el cambio (imagen + texto) ===== */
 function fxShareInfo(){const A=$('#fxA').value,B=$('#fxB').value;if(!A||!B)return null;
-  const has=c=>FX.from===c||FX.to===c,bs=has('VES'),eur=has('EUR'),cop=has('COP');
+  const has=c=>FX.from===c||FX.to===c,bs=has('VES'),eur=has('EUR'),lat=Object.keys(LATK).find(c=>has(c)&&R()[LATK[c]]);
   let rate='';if(bs){const r=eur?fxBsEur():fxBs();rate=`Tasa ${SRC_LBL[FX.src]}: 1 ${eur?'€':FX.src==='usdt'?'USDT':'$'} = Bs ${fmtRate(r)}`;}
-  else if(cop&&R().cop)rate=`Tasa: 1 $ = ${fmtRate(R().cop.v)} COP`;else if(eur&&fxEurUsd())rate=`Tasa: 1 € = $${fmtRate(fxEurUsd())}`;
+  else if(lat)rate=`Tasa: 1 $ = ${fmtRate(R()[LATK[lat]].v)} ${lat}`;else if(eur&&fxEurUsd())rate=`Tasa: 1 € = $${fmtRate(fxEurUsd())}`;
   const d=new Date((FX.date||todayISO())+'T12:00:00');let fecha=d.toLocaleDateString('es',{weekday:'long'})+', '+d.toLocaleDateString('es',{day:'2-digit',month:'2-digit',year:'2-digit'});fecha=fecha.charAt(0).toUpperCase()+fecha.slice(1);
   const L=`${A} ${FXC[FX.from].s}`,Rr=`${B} ${FXC[FX.to].s}`;
   return{L,R:Rr,rate,fecha,text:`💱 *${L} = ${Rr}*\n\n${rate?'📊 '+rate+'\n\n':''}📅 Fecha: ${fecha}\n\n— Mis Fondos`};}
