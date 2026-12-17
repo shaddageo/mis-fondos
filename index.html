@@ -707,6 +707,9 @@ body.no-friend .qrow .qa{flex:1 0 64px}
 .hl{margin:0;padding-left:18px;display:grid;gap:7px;font-size:14px;line-height:1.4;color:var(--ink-2)}.hl b{color:var(--ink)}
 .hl .sem{font-size:11px;padding:2px 8px;margin-right:4px}
 @media (max-width:600px){.hgrid{grid-template-columns:1fr}.avtot b{font-size:20px}}
+.dupnote{margin:0 0 12px;background:#fff8e4;border:1px solid #f3dc9a;border-radius:14px;padding:10px 12px;font-size:13px}
+table.prev tr.dup td{background:#fff4f4}table.prev tr.dup td:first-child{box-shadow:inset 3px 0 0 #e5484d}
+.dupbadge{display:inline-block;font-size:11px;font-weight:800;color:#b4232a;background:#fde8e8;border-radius:999px;padding:2px 8px;margin:0 0 4px}
 .fxdright{display:flex;align-items:center;gap:10px}
 .fxrefresh{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;color:var(--blue,#2456c9);cursor:pointer}
 .fxrefresh svg{width:16px;height:16px}.fxrefresh.busy svg{animation:fxspin .8s linear infinite}.fxrefresh:disabled{opacity:.7}
@@ -1727,10 +1730,13 @@ function renderPrev(){const box=$('#notesPrev');if(!PREV.length){box.innerHTML='
   const sel=(opts,val)=>opts.replace(`value="${val}"`,`value="${val}" selected`);
   const accs=DB.accounts.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join(''),owns=DB.owners.map(o=>`<option value="${o.id}">${esc(o.id==='yo'?'Tú':o.name)}</option>`).join('');
   const meth=t=>(t==='entrada'?IN_METHODS:OUT_METHODS).map(x=>`<option>${x}</option>`).join('');
-  let h=`<div class="card"><h2>Revisa antes de guardar</h2><p class="hint">Corrige lo que haga falta. Las filas amarillas necesitan atención.</p><div class="tablewrap"><table class="prev"><tr><th></th><th>Nota original</th><th>Fecha</th><th>Tipo</th><th>Monto $</th><th>Cuenta</th><th>Titular</th><th>Método / destino</th><th>Persona</th><th>Comisión $</th></tr>`;
+  const used=new Set();let nd=0;PREV.forEach(r=>{r.dup=false;if(!r.type||!(r.amount>0))return;const amt=Math.round(r.amount*100);
+    const m=DB.movs.find(x=>!used.has(x.id)&&x.date===r.date&&x.type===r.type&&Math.round(x.amount*100)===amt&&x.account===r.account);
+    if(m){used.add(m.id);r.dup=true;nd++;if(!r._dupSeen){r.include=false;r._dupSeen=true;}}});
+  let h=`<div class="card"><h2>Revisa antes de guardar</h2><p class="hint">Corrige lo que haga falta. Las filas amarillas necesitan atención.</p>${nd?`<div class="note dupnote">⚠️ <b>${nd} movimiento${nd===1?' ya estaba anotado':'s ya estaban anotados'}</b> (misma fecha, tipo, monto y cuenta). Los dejé <b>sin marcar</b> para que no se repitan. Si de verdad son otros, márcalos.</div>`:''}<div class="tablewrap"><table class="prev"><tr><th></th><th>Nota original</th><th>Fecha</th><th>Tipo</th><th>Monto $</th><th>Cuenta</th><th>Titular</th><th>Método / destino</th><th>Persona</th><th>Comisión $</th></tr>`;
   PREV.forEach((r,i)=>{const bad=!r.type||!(r.amount>0);if(r.include===undefined)r.include=!bad;
-    h+=`<tr class="${bad?'bad':''}"><td><input type="checkbox" ${r.include?'checked':''} onchange="PREV[${i}].include=this.checked"></td>
-    <td class="muted" style="min-width:170px;max-width:240px">${esc(r.note)}</td>
+    h+=`<tr class="${bad?'bad':r.dup?'dup':''}"><td><input type="checkbox" ${r.include?'checked':''} onchange="PREV[${i}].include=this.checked"></td>
+    <td class="muted" style="min-width:170px;max-width:240px">${r.dup?'<span class="dupbadge">⚠️ Ya está anotado</span>':''}${esc(r.note)}</td>
     <td><input type="date" value="${r.date}" onchange="PREV[${i}].date=this.value"></td>
     <td><select onchange="PREV[${i}].type=this.value;fixPrev(${i})"><option value="">¿?</option>${Object.entries(TYPE_LBL).map(([k,v])=>`<option value="${k}" ${r.type===k?'selected':''}>${v}</option>`).join('')}</select></td>
     <td><input type="number" step="0.01" value="${r.amount??''}" onchange="PREV[${i}].amount=parseFloat(this.value);fixPrev(${i})"></td>
@@ -1743,7 +1749,7 @@ function renderPrev(){const box=$('#notesPrev');if(!PREV.length){box.innerHTML='
     <td>${(r.type==='entrada'||r.type==='salida')&&r.owner!=='yo'?`<input type="number" step="0.01" value="${r.fee?r.fee.toFixed(2):''}" placeholder="0" style="width:80px" onchange="PREV[${i}].fee=parseFloat(this.value)||0;PREV[${i}].feeManual=true">`:'<span class="muted">—</span>'}</td></tr>`;});
   h+=`</table></div><div class="toolbar" style="margin-top:12px"><button class="btn primary" onclick="commitPrev()">✅ Agregar seleccionados</button><button class="btn" onclick="PREV=[];$('#notesPrev').innerHTML=''">Descartar</button></div></div>`;
   box.innerHTML=h;}
-function fixPrev(i){const r=PREV[i];if(r.type==='traspaso'&&!r.toAccount)r.toAccount=(DB.accounts.find(a=>a.id!==r.account)||DB.accounts[0]).id;
+function fixPrev(i){const r=PREV[i];r._dupSeen=false;if(r.type==='traspaso'&&!r.toAccount)r.toAccount=(DB.accounts.find(a=>a.id!==r.account)||DB.accounts[0]).id;
   if(r.type==='comision'&&!r.toOwner)r.toOwner=(DB.owners.find(o=>o.id==='yo')||DB.owners[1]).id;
   if(r.type==='entrada'&&!IN_METHODS.includes(r.method))r.method='Zelle';if(r.type==='salida'&&!OUT_METHODS.includes(r.method))r.method='Otro';
   recalcPrevFee(r);r.include=!!r.type&&r.amount>0;renderPrev();}
@@ -1964,7 +1970,7 @@ document.querySelectorAll('.overlay').forEach(o=>{new MutationObserver(syncLock)
 document.querySelectorAll('.field').forEach(f=>{const l=f.querySelector('label'),i=f.querySelector('input,select,textarea');if(l&&i&&i.id&&!l.htmlFor)l.htmlFor=i.id;});
 Object.entries({fType:'Filtrar por tipo',fOwner:'Filtrar por titular',fAcct:'Filtrar por cuenta'}).forEach(([id,t])=>{const e=document.getElementById(id);if(e&&!e.getAttribute('aria-label'))e.setAttribute('aria-label',t);});
 /* ===== Aviso de versión nueva ===== */
-const BUILD='2026-12-17g',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
+const BUILD='2026-12-18a',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
 async function checkUpdate(){if(Date.now()-UPD_AT<10*60000)return;UPD_AT=Date.now();
   try{const t=await (await fetch(APP_URL+'index.html?t='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);
     if(m&&m[1]!==BUILD&&!$('#updBar')){const b=document.createElement('div');b.id='updBar';b.className='updbar';
