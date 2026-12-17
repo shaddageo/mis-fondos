@@ -348,6 +348,7 @@ html.auth,html.auth body{overflow:hidden;height:100%}
 .cols.rev{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
 .cols>.col{display:flex;flex-direction:column;gap:16px;min-width:0}
 .cols .card{min-width:0}
+@media (min-width:901px){.cols.eqcols{align-items:stretch}.cols.eqcols>.col:last-child>.card:last-child{flex:1;display:flex;flex-direction:column}.cols.eqcols #finList{overflow-y:auto;scrollbar-width:none}.cols.eqcols #finList::-webkit-scrollbar{display:none}}
 @media (max-width:900px){.cols,.cols.rev{grid-template-columns:minmax(0,1fr)}.cols>.col{display:contents}.cols{display:flex;flex-direction:column}}
 .grid3>.card>.empty,.grid3>.card>.mlist:only-of-type:empty+*{flex:1}
 .grid3>.card .empty{flex:1;justify-content:center}
@@ -857,7 +858,7 @@ comisión 30
       <div class="seg" id="finScope"><button data-s="" class="on">Todo</button><button data-s="empresa">🏢 Empresa</button><button data-s="personal">🏠 Personal</button></div>
       <div class="monthnav"><button onclick="finMonthShift(-1)" aria-label="Mes anterior">‹</button><b id="finMonthLbl"></b><button onclick="finMonthShift(1)" aria-label="Mes siguiente">›</button></div>
     </div>
-    <div class="cols">
+    <div class="cols eqcols">
       <div class="col">
         <div style="order:1" class="card finhero" id="finHero"></div>
         <div style="order:3" class="card"><h2>¿En qué se va el dinero?</h2><p class="hint">Gastos del mes por categoría</p><div class="catdonut"><div class="chart" id="chCat"></div><div id="lgCat"></div></div></div>
@@ -1625,7 +1626,7 @@ function renderAccts(){const b=balances();const ord=viewOwners();
   $('#acctCards').innerHTML=DB.accounts.map(a=>{const cur=a.cur||'USD',F=x=>fmtCur(x,cur);const vals=ord.map(o=>({o,v:b[a.id]?.[o.id]||0}));const tot=vals.reduce((s,x)=>s+x.v,0),pos=vals.filter(x=>x.v>0).reduce((s,x)=>s+x.v,0);
     const n=DB.movs.filter(m=>m.account===a.id||m.toAccount===a.id).length;
     return `<div class="card" style="padding:12px">
-      <div class="bankcard k${a.style||0} tappable" role="button" tabindex="0" aria-label="Editar ${esc(a.name)}" onclick="openAcct('${a.id}')" onkeydown="if(event.key==='Enter')openAcct('${a.id}')"><span class="editpill">✏️ Editar</span><div class="nm">${esc(a.name)}</div><div class="bk">${esc([a.bank,a.kind].filter(Boolean).join(' · '))}</div>
+      <div class="bankcard k${a.style||0} tappable" role="button" tabindex="0" aria-label="Editar ${esc(a.name)}" onclick="openAcct('${a.id}')" onkeydown="if(event.key==='Enter')openAcct('${a.id}')"><div class="nm">${esc(a.name)}</div><div class="bk">${esc([a.bank,a.kind].filter(Boolean).join(' · '))}</div>
         <div class="chipg"></div><div class="num">•••• ${esc(a.last4||'····')}</div><div class="bal">${F(tot)}${cur==='VES'?`<div style="font-size:12px;opacity:.8;text-align:right">${curRate()?'≈ '+fmt(tot/curRate()):'Falta la tasa'}</div>`:''}</div></div>
       <div class="acctbody" style="padding:4px 6px">
         <div class="stack">${pos?vals.filter(x=>x.v>0).map(x=>`<div style="width:${x.v/pos*100}%;background:${ownerVar(x.o.id)}"></div>`).join(''):''}</div>
@@ -1813,7 +1814,11 @@ function renderAvail(){const el=$('#finAvail');if(!el)return;const b=balances(),
     return `<button type="button" class="arow avrow" onclick="openAcct('${a.id}')"><div class="aic k${a.style||0}">${esc((a.name||'?')[0].toUpperCase())}</div><div class="tx"><b>${esc(a.name)} <small class="curtag">${cur==='VES'?'Bs':cur}</small></b><small>${cur==='VES'&&r?'≈ '+fmt(usd):'Tu dinero aquí'}</small></div><b class="amt ${v<-0.005?'neg':''}">${fmtCur(v,cur)}</b></button>`;}).join('');
   el.innerHTML=`<div class="head"><div><h2>💳 Lo que tienes para gastar</h2><p class="hint">Tu dinero hoy en cada cuenta${FM()?' (sin contar lo del amigo)':''}</p></div><div class="avtot"><small>Total</small><b class="${tot<-0.005?'neg':''}">${fmt(tot)}</b></div></div>
     <div class="avlist">${rows||'<div class="empty">Agrega una cuenta en <b>Cuentas</b></div>'}</div>${miss?'<p class="hint">Falta la tasa del día para pasar los Bs a dólares.</p>':''}`;}
-function renderFin(){renderAvail();
+function fitFinList(){const l=$('#finList');if(!l)return;l.style.maxHeight='';if(innerWidth<901||TAB!=='fin')return;const c=document.querySelectorAll('.eqcols>.col');if(c.length<2)return;
+  const lb=c[0].lastElementChild.getBoundingClientRect().bottom,rb=c[1].lastElementChild.getBoundingClientRect().bottom;
+  if(rb>lb+1)l.style.maxHeight=Math.max(220,l.getBoundingClientRect().height-(rb-lb))+'px';}
+addEventListener('resize',()=>{clearTimeout(fitFinList.t);fitFinList.t=setTimeout(fitFinList,150);});
+function renderFin(){renderAvail();setTimeout(fitFinList,60);
   const[y,mo]=FIN_MONTH.split('-');$('#finMonthLbl').textContent=MESES_L[+mo-1]+' '+y;
   const T=finTotals(FIN_MONTH),P=finTotals(monthKey(FIN_MONTH,-1));
   const cmp=P.gas>0?Math.round((T.gas-P.gas)/P.gas*100):null;
@@ -1950,7 +1955,7 @@ document.querySelectorAll('.overlay').forEach(o=>{new MutationObserver(syncLock)
 document.querySelectorAll('.field').forEach(f=>{const l=f.querySelector('label'),i=f.querySelector('input,select,textarea');if(l&&i&&i.id&&!l.htmlFor)l.htmlFor=i.id;});
 Object.entries({fType:'Filtrar por tipo',fOwner:'Filtrar por titular',fAcct:'Filtrar por cuenta'}).forEach(([id,t])=>{const e=document.getElementById(id);if(e&&!e.getAttribute('aria-label'))e.setAttribute('aria-label',t);});
 /* ===== Aviso de versión nueva ===== */
-const BUILD='2026-12-17a',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
+const BUILD='2026-12-17c',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
 async function checkUpdate(){if(Date.now()-UPD_AT<10*60000)return;UPD_AT=Date.now();
   try{const t=await (await fetch(APP_URL+'index.html?t='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);
     if(m&&m[1]!==BUILD&&!$('#updBar')){const b=document.createElement('div');b.id='updBar';b.className='updbar';
