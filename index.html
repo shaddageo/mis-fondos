@@ -914,7 +914,7 @@ comisión 30
         <h2>💱 Tasa del dólar</h2><p class="hint">En Venezuela cambia todos los días. Se usa para pasar tus bolívares a dólares.</p>
         <div class="ratebig" id="rateNow">—</div><p class="muted" id="rateNowSub" style="margin:2px 0 10px;font-size:13px"></p>
         <div class="ratelive" id="rateLive"></div>
-        <div class="field"><label>Actualizar sola cada día con</label><select id="rateSrc" onchange="DB.rateSrc=this.value;if(this.value!=='manual')DB.rateAuto=todayISO();RATE_TRY=0;save();autoRate()"><option value="oficial">BCV (oficial)</option><option value="paralelo">Paralelo</option><option value="usdt">USDT (P2P)</option><option value="manual">No, la escribo yo</option></select></div>
+        <div class="field"><label>Actualizar sola cada día con</label><select id="rateSrc" onchange="DB.rateSrc=this.value;if(this.value!=='manual')DB.rateAuto=todayISO();RATE_TRY=0;save();autoRate()"><option value="oficial">BCV (oficial)</option><option value="paralelo">Paralelo</option><option value="usdt">USDT Binance</option><option value="manual">No, la escribo yo</option></select></div>
         <div class="row2"><div class="field"><label>Tasa de hoy (Bs por $)</label><input type="number" id="rateToday" step="any" inputmode="decimal" placeholder="Ej: 939.32"></div><div class="field"><label>&nbsp;</label><button class="btn primary" style="width:100%;min-height:50px" onclick="setTodayRate()">Guardar tasa</button></div></div>
         <div id="rateHist"></div>
       </div>
@@ -1931,7 +1931,7 @@ async function autoRate(force){if(!force&&CLOUD&&(!USER||!PULLED))return;if(!for
 setInterval(()=>{if(document.visibilityState==='visible')autoRate();},30*60000);
 function setTodayRate(v){v=parseFloat(v??$('#rateToday').value);if(!(v>0)){alert('Escribe una tasa válida');return;}DB.rates[todayISO()]=r8(v);DB.rateAuto=null;save();toast('Tasa de hoy guardada','Bs '+fmtRate(v)+' por $');}
 function delRate(k){if(!confirm('¿Borrar la tasa del '+fDate(k)+'?'))return;delete DB.rates[k];save();}
-const SRC_LBL={oficial:'BCV oficial',paralelo:'Paralelo',usdt:'USDT',mine:'Mi tasa'};
+const SRC_LBL={oficial:'BCV oficial',paralelo:'Paralelo',usdt:'USDT Binance',mine:'Mi tasa'};
 function renderRateCfg(){const r=curRate(),t=todayISO();$('#rateNow').textContent=r?'Bs '+fmtRate(r)+' por $':'Sin tasa todavía';
   $('#rateNowSub').textContent=DB.rates[t]?(DB.rateAuto===t?'Se actualiza sola hoy ('+(SRC_LBL[DB.rateSrc]||'BCV')+')'+(LIVE?.[DB.rateSrc]?.d?' · '+new Date(LIVE[DB.rateSrc].d).toLocaleTimeString('es',{hour:'numeric',minute:'2-digit'}):''):'Puesta a mano hoy · ya no cambia sola'):r?'Última tasa guardada (hoy aún no hay)':'Escríbela abajo o usa la del BCV';
   $('#rateSrc').value=DB.rateSrc||'oficial';if(document.activeElement!==$('#rateToday'))$('#rateToday').value=DB.rates[t]||'';
@@ -1979,7 +1979,7 @@ document.querySelectorAll('.overlay').forEach(o=>{new MutationObserver(syncLock)
 document.querySelectorAll('.field').forEach(f=>{const l=f.querySelector('label'),i=f.querySelector('input,select,textarea');if(l&&i&&i.id&&!l.htmlFor)l.htmlFor=i.id;});
 Object.entries({fType:'Filtrar por tipo',fOwner:'Filtrar por titular',fAcct:'Filtrar por cuenta'}).forEach(([id,t])=>{const e=document.getElementById(id);if(e&&!e.getAttribute('aria-label'))e.setAttribute('aria-label',t);});
 /* ===== Aviso de versión nueva ===== */
-const BUILD='2026-12-18c',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
+const BUILD='2026-12-18d',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
 async function checkUpdate(){if(Date.now()-UPD_AT<10*60000)return;UPD_AT=Date.now();
   try{const t=await (await fetch(APP_URL+'index.html?t='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);
     if(m&&m[1]!==BUILD&&!$('#updBar')){const b=document.createElement('div');b.id='updBar';b.className='updbar';
@@ -2043,7 +2043,7 @@ function renderFx(){const L=R(),past=!!FX.date,loading=past?!HIST:!LIVE;
   const em=fxEurMode(),EN={oficial:['Euro BCV','Bs por €'],paralelo:['Euro paralelo','Bs por €'],usdt:['Euro vía USDT','Bs por € (USDT)'],eur:['Dólar BCV','Bs por $ · volver a $']};
   const card=(k,name,sub,pre)=>{if(em&&EN[k]){[name,sub]=EN[k];}const v=em&&k!=='eur'&&EN[k]?(fxBsEur(k)||0):em&&k==='eur'?L.oficial?.v:L[k]?.v,ap=em&&k==='usdt'?true:L[k]?.approx;return `<button type="button" class="fxr" data-k="${k}" onclick="fxCard('${k}')">
     <small>${name}</small><b>${v?(ap?'≈ ':'')+pre+fmtRate(v):loading?'<span class="fxload"></span>':'<span class="muted">—</span>'}</b><span>${v?(ap?'promedio aprox.':sub)+(past?(L[k].day&&L[k].day!==FX.date?' · del '+fxDayLbl(L[k].day):''):' · '+fxAgo(L[k].d)):loading?'buscando…':past?'sin datos ese día':'sin datos'}</span><i class="ok">✓</i></button>`;};
-  $('#fxRates').innerHTML=card('oficial','Dólar BCV','Bs por $','Bs ')+card('paralelo','Paralelo','Bs por $','Bs ')+card('usdt','USDT (P2P)','promedio P2P','Bs ')+card('eur','Euro BCV','Bs por €','Bs ')+card('cop','Peso col.','COP por $','')+card('pen','Sol peruano','PEN por $','');
+  $('#fxRates').innerHTML=card('oficial','Dólar BCV','Bs por $','Bs ')+card('paralelo','Paralelo','Bs por $','Bs ')+card('usdt','USDT Binance','promedio Binance P2P','Bs ')+card('eur','Euro BCV','Bs por €','Bs ')+card('cop','Peso col.','COP por $','')+card('pen','Sol peruano','PEN por $','');
   if(!$('#fxMine')||document.activeElement!==$('#fxMine'))$('#fxMineBox').innerHTML=`<div class="fxmine"><button type="button" onclick="fxSrc('mine')">✏️ Mi tasa</button><input id="fxMine" inputmode="decimal" placeholder="Bs por $ que acordaste" value="${esc(FX.mine||'')}" oninput="FX.mine=this.value;if(FX.src!=='mine'){FX.src='mine';if(FX.from!=='VES'&&FX.to!=='VES')fxSet(isLat(FX.from)?'from':'to','VES');}fxCalc()"></div>`;
   fxCalc();}
 function fxMark(){const has=c=>FX.from===c||FX.to===c,ves=has('VES');
