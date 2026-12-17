@@ -1093,7 +1093,7 @@ comisión 30
       <div class="field"><label>Últimos 4 dígitos</label><input id="aLast4" maxlength="4" inputmode="numeric" placeholder="Opcional"></div>
       <div class="field"><label>Color de tarjeta</label><select id="aStyle"><option value="0">Azul</option><option value="1">Grafito</option><option value="2">Dorado</option><option value="3">Verde</option></select></div>
     </div>
-    <div class="field"><label>Moneda de la cuenta</label><select id="aCur"><option value="USD">Dólares ($)</option><option value="USDT">USDT</option><option value="VES">Bolívares (Bs)</option></select><p class="muted" id="aCurHint" style="font-size:12px;margin:6px 2px 0"></p></div>
+    <div class="field"><label>Moneda de la cuenta</label><select id="aCur"><option value="USD">Dólares ($)</option><option value="USDT">USDT</option><option value="VES">Bolívares (Bs)</option><option value="COP">Pesos colombianos (COP)</option><option value="PEN">Soles peruanos (S/)</option><option value="EUR">Euros (€)</option></select><p class="muted" id="aCurHint" style="font-size:12px;margin:6px 2px 0"></p></div>
     <div class="field"><label>¿Cuánto hay hoy en esta cuenta?</label><div id="aBalBox"></div><p class="muted" style="font-size:12px;margin:6px 2px 0">Pon lo que dice tu banco. Si cambias un saldo, se anota un <b>ajuste</b> para que todo cuadre.</p></div>
     </div><div class="foot">
       <button class="btn danger hidden" id="aDel" onclick="delAcct()">Eliminar</button>
@@ -1148,15 +1148,24 @@ function sanitizeDB(d){if(!d||typeof d!=='object')return d;
   return d;}
 function migrate(d){if(!d)return d;sanitizeDB(d);if(!Array.isArray(d.cats)||!d.cats.length)d.cats=defaultCats();if(!d.rates||typeof d.rates!=='object')d.rates={};if(!d.rateSrc)d.rateSrc='oficial';
   (d.accounts||[]).forEach(a=>{if(!a.cur)a.cur=a.kind==='Bolívares'?'VES':/USDT/.test(a.kind||'')?'USDT':'USD';});return d;}
-const CUR_LBL={USD:'dólares',USDT:'USDT',VES:'bolívares (Bs)'};
+const CUR_LBL={USD:'dólares',USDT:'USDT',VES:'bolívares (Bs)',COP:'pesos colombianos',PEN:'soles',EUR:'euros'};
+const CUR_SYM={USD:'$',USDT:'USDT',VES:'Bs',COP:'COP',PEN:'S/',EUR:'€'};
+const isFxCur=c=>!!c&&c!=='USD'&&c!=='USDT';
 const acctCur=id=>(DB.accounts.find(a=>a.id===id)||{}).cur||'USD';
 function fmtCur(n,cur){const a=Math.abs(+n||0),sg=n<0?'-':'';if(cur==='VES')return sg+'Bs '+a.toLocaleString('es-VE',{minimumFractionDigits:2,maximumFractionDigits:2});
-  if(cur==='USDT')return sg+a.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' USDT';return fmt(n);}
+  if(cur==='USDT')return sg+a.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' USDT';
+  if(cur==='COP')return sg+a.toLocaleString('es-CO',{minimumFractionDigits:2,maximumFractionDigits:2})+' COP';
+  if(cur==='PEN')return sg+'S/ '+a.toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
+  if(cur==='EUR')return sg+'€'+a.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:'always'});return fmt(n);}
 const fmtRate=r=>r?(+r).toLocaleString('es-VE',{minimumFractionDigits:2,maximumFractionDigits:8}):'—';
 const r8=v=>Math.round(v*1e8)/1e8;
 function rateOn(date){const R=DB.rates||{},ks=Object.keys(R).sort();if(!ks.length)return null;let r=null;for(const k of ks){if(!date||k<=date)r=R[k];else break;}return +(r??R[ks[0]])||null;}
 const curRate=()=>rateOn(todayISO());
-function toUSD(x,cur,date,rate){if(cur!=='VES')return +x||0;const r=+rate||rateOn(date);return r?(+x||0)/r:0;}
+function otherRate(cur,date){const k={COP:'cop',PEN:'pen',EUR:'eurusd'}[cur];if(!k)return 0;let v=0;
+  try{if(date&&typeof FXSNAP!=='undefined'&&date<todayISO()){const m={};for(const d in FXSNAP)if(FXSNAP[d][k])m[d]=FXSNAP[d][k];v=onOrBefore(m,date,3650)?.v||0;}}catch(e){}
+  if(!v)v=(typeof LIVE!=='undefined'&&LIVE&&LIVE[k]?.v)||0;return cur==='EUR'?(v?1/v:0):v;}
+function toUSD(x,cur,date,rate){if(!isFxCur(cur))return +x||0;if(cur==='VES'){const r=+rate||rateOn(date);return r?(+x||0)/r:0;}const r=otherRate(cur,date);return r?(+x||0)/r:0;}
+function fromUSD(u,cur,date){if(!isFxCur(cur))return u;if(cur==='VES'){const r=rateOn(date||todayISO());return r?u*r:0;}const r=otherRate(cur,date);return r?u*r:0;}
 const usdOf=m=>toUSD(+m.amount||0,acctCur(m.account),m.date,m.rate);
 const catOf=id=>(DB.cats||[]).find(c=>c.id===id)||{name:'Sin categoría',emoji:'📌',id:''};
 const icon=(n,s)=>`<svg class="i"${s?` style="width:${s}px;height:${s}px"`:''}><use href="#i-${n}"/></svg>`;
@@ -1202,7 +1211,7 @@ function effects(m){
 function withFee(m,arr){const f=+m.fee||0;if(f>0&&m.owner!=='yo')arr.push({acc:m.account,owner:m.owner,d:-f},{acc:m.account,owner:'yo',d:f});return arr;}
 /* Cuánto ganas con un movimiento */
 function earningOf(m){let v=0;if(m.type==='comision')v=m.toOwner==='yo'?+m.amount||0:0;else if((m.type==='entrada'||m.type==='salida')&&m.owner!=='yo')v=+m.fee||0;return v?toUSD(v,acctCur(m.account),m.date,m.rate):0;}
-function balUSD(b){const r=curRate(),o={};for(const acc in b){const c=acctCur(acc);o[acc]={};for(const ow in b[acc])o[acc][ow]=c==='VES'?(r?b[acc][ow]/r:0):b[acc][ow];}return o;}
+function balUSD(b){const t=todayISO(),o={};for(const acc in b){const c=acctCur(acc);o[acc]={};for(const ow in b[acc])o[acc][ow]=toUSD(b[acc][ow],c,t);}return o;}
 function balances(){
   const b={};DB.accounts.forEach(a=>{b[a.id]={};DB.owners.forEach(o=>b[a.id][o.id]=0);});
   DB.movs.forEach(m=>effects(m).forEach(e=>{if(!b[e.acc])b[e.acc]={};b[e.acc][e.owner]=(b[e.acc][e.owner]||0)+e.d;}));
@@ -1244,8 +1253,8 @@ function niceMax(v){if(v<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(v
 
 /* ================= Inicio ================= */
 function heroCur(b){const t={};DB.accounts.forEach(a=>{const c=a.cur||'USD';t[c]=(t[c]||0)+Object.values(b[a.id]||{}).reduce((x,y)=>x+y,0);});
-  const ord=['USD','USDT','VES'].filter(c=>c in t).concat(Object.keys(t).filter(c=>!['USD','USDT','VES'].includes(c)));if(ord.length<2&&ord[0]==='USD')return'';
-  const nm={USD:'En dólares',USDT:'En USDT',VES:'En bolívares'};
+  const O=['USD','USDT','VES','COP','PEN','EUR'],ord=O.filter(c=>c in t).concat(Object.keys(t).filter(c=>!O.includes(c)));if(ord.length<2&&ord[0]==='USD')return'';
+  const nm={USD:'En dólares',USDT:'En USDT',VES:'En bolívares',COP:'En pesos',PEN:'En soles',EUR:'En euros'};
   return `<div class="hcur">${ord.map(c=>`<span><small>${nm[c]||c}</small><b>${fmtCur(t[c],c)}</b></span>`).join('')}</div>`;}
 function renderHome(){
   const b=balances(),bu=balUSD(b),ord=viewOwners();
@@ -1279,9 +1288,9 @@ function renderHome(){
   $('#homeAccts').innerHTML=DB.accounts.map(a=>{const cur=a.cur||'USD',vals=ord.map(o=>({o,v:b[a.id]?.[o.id]||0})),tot=vals.reduce((s,x)=>s+x.v,0),pos=vals.filter(x=>x.v>0).reduce((s,x)=>s+x.v,0);
     const who=vals.filter(x=>Math.abs(x.v)>0.005).map(x=>`${x.o.id==='yo'?'Tuyo':esc(x.o.name)} ${fmtCur(x.v,cur)}`).join(' · ')||'Sin saldo';
     return `<div class="arow" onclick="showTab('accts')"><div class="aic k${a.style||0}">${esc((a.name||'?')[0].toUpperCase())}</div>
-      <div class="tx"><b>${esc(a.name)} <small class="curtag">${cur==='VES'?'Bs':cur}</small></b><small>${who}</small>
+      <div class="tx"><b>${esc(a.name)} <small class="curtag">${CUR_SYM[cur]||cur}</small></b><small>${who}</small>
       <div class="stack" style="margin:7px 0 0;height:6px">${pos?vals.filter(x=>x.v>0).map(x=>`<div style="width:${x.v/pos*100}%;background:${ownerVar(x.o.id)}"></div>`).join(''):''}</div></div>
-      <div class="am"><b class="${tot<0?'neg':''}">${fmtCur(tot,cur)}</b>${cur==='VES'?`<small>${r?'≈ '+fmt(tot/r):'sin tasa'}</small>`:''}</div></div>`;}).join('')||'<div class="empty">Agrega tu primera cuenta en <b>Cuentas</b>.</div>';
+      <div class="am"><b class="${tot<0?'neg':''}">${fmtCur(tot,cur)}</b>${isFxCur(cur)?`<small>${toUSD(tot,cur,todayISO())||!tot?'≈ '+fmt(toUSD(tot,cur,todayISO())):'sin tasa'}</small>`:''}</div></div>`;}).join('')||'<div class="empty">Agrega tu primera cuenta en <b>Cuentas</b>.</div>';
   $('#recent').innerHTML=sortedMovs().reverse().slice(0,6).map(movItem).join('')||'<div class="empty"><div class="eic">✨</div><b class="t">Empieza aquí</b><span>Toca el botón <b>+</b> dorado para anotar tu primer movimiento.</span></div>';
 }
 function renderCambio(){
@@ -1476,14 +1485,14 @@ function movItem(m){const s=semOf(m);const cur=acctCur(m.account);
      <div class="tx"><b>Ajuste de saldo</b><small>${esc([fDate(m.date),acctName(m.account),m.owner==='yo'?'Tuyo':'De '+ownerName(m.owner)].join(' · '))}</small></div>
      <div class="am"><span class="${a<0?'neg':'pos'}">${a<0?'−':'+'}${fmtCur(Math.abs(a),cur)}</span><small><span class="sem b" style="padding:1px 7px;font-size:10px">Ajuste</span></small></div></div>`;}
   if(m.type==='gasto'||m.type==='ingreso'){const c=catOf(m.cat),g=m.type==='gasto';const title=m.party||c.name;
-    const sub=[fDate(m.date),title!==c.name?c.name:'',acctName(m.account),cur==='VES'&&usdOf(m)?'≈ '+fmt(usdOf(m)):'',m.note].filter(Boolean).map(esc).join(' · ');
+    const sub=[fDate(m.date),title!==c.name?c.name:'',acctName(m.account),isFxCur(cur)&&usdOf(m)?'≈ '+fmt(usdOf(m)):'',m.note].filter(Boolean).map(esc).join(' · ');
     return `<div class="mi" onclick="openMov('${m.id}')"><div class="ic emo-ic" style="background:${s.bg}">${c.emoji||'📌'}</div>
      <div class="tx"><b>${esc(title)}</b><small>${sub}</small></div>
      <div class="am"><span class="${g?'neg':'pos'}">${g?'−':'+'}${fmtCur(+m.amount,cur)}</span><small><span class="sem ${s.c}" style="padding:1px 7px;font-size:10px">${esc(s.lbl)}</span></small></div></div>`;}
   const title=m.type==='traspaso'?`${acctName(m.account)} → ${acctName(m.toAccount)}`:m.type==='comision'?`Comisión de ${ownerName(m.owner)}`:(m.party||(m.type==='entrada'?'Entrada':'Salida'));
   const bs=m.type==='salida'&&m.method==='Bolívares'&&m.rate?`Bs ${(m.amount*m.rate).toLocaleString('es-VE',{maximumFractionDigits:2})}`:'';
   const tr=m.type==='traspaso'&&m.toAmount!=null&&acctCur(m.toAccount)!==cur?'llega '+fmtCur(+m.toAmount,acctCur(m.toAccount)):'';
-  const sub=[fDate(m.date),m.method,m.type!=='traspaso'?acctName(m.account):'',bs,tr,cur==='VES'&&usdOf(m)?'≈ '+fmt(usdOf(m)):'',+m.fee>0?'💰 comisión '+fmtCur(+m.fee,cur):'',m.note&&m.note!==m.party?m.note:''].filter(Boolean).map(esc).join(' · ');
+  const sub=[fDate(m.date),m.method,m.type!=='traspaso'?acctName(m.account):'',bs,tr,isFxCur(cur)&&usdOf(m)?'≈ '+fmt(usdOf(m)):'',+m.fee>0?'💰 comisión '+fmtCur(+m.fee,cur):'',m.note&&m.note!==m.party?m.note:''].filter(Boolean).map(esc).join(' · ');
   const sign=m.type==='entrada'?'+':m.type==='salida'?'−':'';const cls=m.type==='entrada'?'pos':m.type==='salida'?'neg':'';
   return `<div class="mi" onclick="openMov('${m.id}')"><div class="ic" style="background:${s.bg};color:${s.fg}">${icon(s.ic)}</div>
    <div class="tx"><b>${esc(title)}</b><small>${sub}</small></div>
@@ -1532,10 +1541,10 @@ function updBs(){const cur=acctCur($('#mAcct').value),tcur=acctCur($('#mToAcct')
   if(needRate&&!$('#mRate').value){const r=rateOn($('#mDate').value||todayISO());if(r)$('#mRate').value=r;}
   const a=mAmt(),r=+$('#mRate').value;
   if(bsOut)$('#mBs').value=a&&r?fmtCur(a*r,'VES'):'';else if(cur==='VES')$('#mBs').value=a&&r?'≈ '+fmt(a/r):'';
-  if(tr){$('#mToAmtLbl').textContent='Llega a '+acctName($('#mToAcct').value)+' ('+(tcur==='VES'?'Bs':tcur==='USDT'?'USDT':'$')+')';
-    if(!TOAMT_MANUAL){const usd=cur==='VES'?(r?a/r:0):a,to=tcur==='VES'?usd*r:usd;$('#mToAmt').value=a&&to?Math.round(to*100)/100:'';}}
-  $('#mCurLbl').textContent='Monto en '+CUR_LBL[cur]+(cur==='VES'&&a&&r?' · ≈ '+fmt(a/r):'');
-  $('#mAmount').placeholder=cur==='VES'?'Bs 0,00':cur==='USDT'?'0.00 USDT':'$0.00';checkWarn();}
+  if(tr){$('#mToAmtLbl').textContent='Llega a '+acctName($('#mToAcct').value)+' ('+(CUR_SYM[tcur]||'$')+')';
+    if(!TOAMT_MANUAL){const usd=cur==='VES'?(r?a/r:0):toUSD(a,cur),to=tcur==='VES'?usd*r:fromUSD(usd,tcur);$('#mToAmt').value=a&&to?Math.round(to*100)/100:'';}}
+  $('#mCurLbl').textContent='Monto en '+CUR_LBL[cur]+(cur==='VES'&&a&&r?' · ≈ '+fmt(a/r):isFxCur(cur)&&cur!=='VES'&&a&&toUSD(a,cur)?' · ≈ '+fmt(toUSD(a,cur)):'');
+  $('#mAmount').placeholder=fmtCur(0,cur);checkWarn();}
 ['#mMethod','#mAmount','#mRate','#mAcct','#mOwner','#mToAcct','#mDate'].forEach(s=>$(s).addEventListener('input',updBs));
 $('#mToAmt').addEventListener('input',()=>{TOAMT_MANUAL=true;});
 ['#mAcct','#mToAcct'].forEach(s=>$(s).addEventListener('change',()=>{TOAMT_MANUAL=false;updBs();}));
@@ -1632,7 +1641,7 @@ function renderAccts(){const b=balances();const ord=viewOwners();
     const n=DB.movs.filter(m=>m.account===a.id||m.toAccount===a.id).length;
     return `<div class="card" style="padding:12px">
       <div class="bankcard k${a.style||0} tappable" role="button" tabindex="0" aria-label="Editar ${esc(a.name)}" onclick="openAcct('${a.id}')" onkeydown="if(event.key==='Enter')openAcct('${a.id}')"><div class="nm">${esc(a.name)}</div><div class="bk">${esc([a.bank,a.kind].filter(Boolean).join(' · '))}</div>
-        <div class="chipg"></div><div class="num">•••• ${esc(a.last4||'····')}</div><div class="bal">${F(tot)}${cur==='VES'?`<div style="font-size:12px;opacity:.8;text-align:right">${curRate()?'≈ '+fmt(tot/curRate()):'Falta la tasa'}</div>`:''}</div></div>
+        <div class="chipg"></div><div class="num">•••• ${esc(a.last4||'····')}</div><div class="bal">${F(tot)}${isFxCur(cur)?`<div style="font-size:12px;opacity:.8;text-align:right">${toUSD(tot,cur,todayISO())||!tot?'≈ '+fmt(toUSD(tot,cur,todayISO())):'Falta la tasa'}</div>`:''}</div></div>
       <div class="acctbody" style="padding:4px 6px">
         <div class="stack">${pos?vals.filter(x=>x.v>0).map(x=>`<div style="width:${x.v/pos*100}%;background:${ownerVar(x.o.id)}"></div>`).join(''):''}</div>
         ${vals.map(x=>{const st=x.v<-0.005?['r','Negativo']:x.o.id==='yo'?['g','Tuyo']:x.v>0.005?['y','Por entregar']:['g','Al día'];
@@ -1651,7 +1660,7 @@ function saveAcct(){const name=$('#aName').value.trim();if(!name){alert('Ponle u
     if(Math.abs(d)>=0.01)adj.push({id:uid(),created:Date.now(),type:'ajuste',date:todayISO(),amount:d,account:a.id,owner:inp.dataset.o,note:'Saldo ajustado',...(a.cur==='VES'&&curRate()?{rate:curRate()}:{})});});
   if(AEDIT)DB.accounts[DB.accounts.findIndex(x=>x.id===AEDIT)]=a;else DB.accounts.push(a);DB.movs.push(...adj);closeModal('acctModal');save();
   toast(AEDIT?'Cuenta actualizada':'Cuenta creada',adj.length?'Saldo listo: '+fmtCur(Object.values(balances()[a.id]||{}).reduce((s,v)=>s+v,0),a.cur):a.name);}
-function renderBalBox(id){const cur=$('#aCur').value,b=id?(balances()[id]||{}):{},sym=cur==='VES'?'Bs':cur==='USDT'?'USDT':'$';
+function renderBalBox(id){const cur=$('#aCur').value,b=id?(balances()[id]||{}):{},sym=CUR_SYM[cur]||'$';
   $('#aBalBox').innerHTML=(FM()?[DB.owners.find(o=>o.id==='yo'),...friends()]:[DB.owners.find(o=>o.id==='yo')]).filter(Boolean).map(o=>`<div class="balin"><span><i class="dot" style="background:${ownerVar(o.id)}"></i>${o.id==='yo'?'Tuyo':'De '+esc(o.name)}</span>
     <div class="balfield"><em>${sym}</em><input type="text" inputmode="decimal" autocomplete="off" data-o="${o.id}" placeholder="0.00" value="${id?(Math.round((b[o.id]||0)*100)/100):''}"></div></div>`).join('');}
 function ajusteClick(id){const m=DB.movs.find(x=>x.id===id);if(!m)return;
@@ -1818,10 +1827,10 @@ function finTotals(k){const L=finMovs(k);const gas=L.filter(m=>m.type==='gasto')
 const semB=p=>p<.8?'g':p<=1?'y':'r';
 const CAT_COLORS=['#2f6fe4','#d99a00','#c2459b','#0e9f6e','#0b1f4b'];
 function renderAvail(){const el=$('#finAvail');if(!el)return;const b=balances(),r=curRate();let tot=0,miss=false;
-  const rows=DB.accounts.map(a=>{const cur=a.cur||'USD',v=b[a.id]?.yo||0;let usd=v;if(cur==='VES'){if(r)usd=v/r;else{usd=0;if(Math.abs(v)>0.005)miss=true;}}tot+=usd;
-    return `<button type="button" class="arow avrow" onclick="openAcct('${a.id}')"><div class="aic k${a.style||0}">${esc((a.name||'?')[0].toUpperCase())}</div><div class="tx"><b>${esc(a.name)} <small class="curtag">${cur==='VES'?'Bs':cur}</small></b><small>${cur==='VES'&&r?'≈ '+fmt(usd):'Tu dinero aquí'}</small></div><b class="amt ${v<-0.005?'neg':''}">${fmtCur(v,cur)}</b></button>`;}).join('');
+  const rows=DB.accounts.map(a=>{const cur=a.cur||'USD',v=b[a.id]?.yo||0;const usd=toUSD(v,cur,todayISO());if(isFxCur(cur)&&!usd&&Math.abs(v)>0.005)miss=true;tot+=usd;
+    return `<button type="button" class="arow avrow" onclick="openAcct('${a.id}')"><div class="aic k${a.style||0}">${esc((a.name||'?')[0].toUpperCase())}</div><div class="tx"><b>${esc(a.name)} <small class="curtag">${CUR_SYM[cur]||cur}</small></b><small>${isFxCur(cur)&&usd?'≈ '+fmt(usd):'Tu dinero aquí'}</small></div><b class="amt ${v<-0.005?'neg':''}">${fmtCur(v,cur)}</b></button>`;}).join('');
   el.innerHTML=`<div class="head"><div><h2>💳 Lo que tienes para gastar</h2><p class="hint">Tu dinero hoy en cada cuenta</p></div><div class="avtot"><small>Total</small><b class="${tot<-0.005?'neg':''}">${fmt(tot)}</b></div></div>
-    <div class="avlist hscroll" onscroll="edgeFade(this)">${rows||'<div class="empty">Agrega una cuenta en <b>Cuentas</b></div>'}</div>${miss?'<p class="hint">Falta la tasa del día para pasar los Bs a dólares.</p>':''}`;
+    <div class="avlist hscroll" onscroll="edgeFade(this)">${rows||'<div class="empty">Agrega una cuenta en <b>Cuentas</b></div>'}</div>${miss?'<p class="hint">Falta alguna tasa del día para pasar todo a dólares.</p>':''}`;
   const l=el.querySelector('.avlist');if(l)setTimeout(()=>edgeFade(l),30);}
 function hdrag(box,sel){let el=null,x0=0,s0=0,down=false,moved=false;
   box.addEventListener('mousedown',e=>{const t=e.target.closest(sel);if(!t||e.button||t.scrollWidth<=t.clientWidth)return;el=t;down=true;moved=false;x0=e.clientX;s0=el.scrollLeft;});
@@ -1903,7 +1912,7 @@ function chartIO(keys){const el=$('#chIO');const g={};keys.forEach(k=>{const t=f
 
 /* ================= Tasa del dólar ================= */
 let LIVE=(()=>{try{return JSON.parse(localStorage.getItem('mf_fx'))||null}catch(e){return null}})(),PULLED=false,RATE_TRY=0;
-async function fetchRates(){const get=u=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),9000);return fetch(u,{cache:'no-store',signal:c.signal}).then(r=>r.ok?r.json():null).catch(()=>null).finally(()=>clearTimeout(t));};
+async function fetchRates(){const get=u=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),15000);return fetch(u,{cache:'no-store',signal:c.signal}).then(r=>r.ok?r.json():null).catch(()=>null).finally(()=>clearTimeout(t));};
   const[ve,ya,er,eu]=await Promise.all([get('https://ve.dolarapi.com/v1/dolares'),get('https://api.yadio.io/rate/VES/USD'),get('https://open.er-api.com/v6/latest/USD'),get('https://ve.dolarapi.com/v1/euros')]);
   const L={...(LIVE||{})};let ok=false;
   if(Array.isArray(ve))ve.forEach(x=>{if((x.fuente==='oficial'||x.fuente==='paralelo')&&+x.promedio>0){L[x.fuente]={v:+x.promedio,d:x.fechaActualizacion};ok=true;}});
@@ -1916,9 +1925,9 @@ async function fetchRates(){const get=u=>{const c=new AbortController();const t=
   else{const co=await get('https://co.dolarapi.com/v1/cotizaciones/usd');if(co&&+co.compra>0){L.cop={v:(+co.compra+(+co.venta||+co.compra))/2,d:co.fechaActualizacion};ok=true;}}
   if(er&&er.rates&&+er.rates.PEN>0){L.pen={v:+er.rates.PEN,d:new Date((er.time_last_update_unix||Date.now()/1000)*1000).toISOString()};ok=true;}
   if(!ok)return null;L._at=Date.now();LIVE=L;try{localStorage.setItem('mf_fx',JSON.stringify(L));}catch(e){}try{fxSnap();}catch(e){}return LIVE;}
-async function autoRate(){if(CLOUD&&(!USER||!PULLED))return;if(Date.now()-RATE_TRY<60000&&LIVE)return;RATE_TRY=Date.now();const t=todayISO();
-  const L=await fetchRates();if(TAB==='cfg')renderRateCfg();
-  if($('#fxModal').classList.contains('open'))renderFx();if(!L||DB.rateSrc==='manual'||!L[DB.rateSrc])return;if(DB.rates[t]&&DB.rateAuto!==t&&DB.rateAuto!==undefined)return;const v=r8(L[DB.rateSrc||'oficial']?.v||0);if(v>0&&DB.rates[t]!==v){DB.rates[t]=v;DB.rateAuto=t;save();}}
+async function autoRate(force){if(!force&&CLOUD&&(!USER||!PULLED))return;if(!force&&Date.now()-RATE_TRY<60000&&LIVE)return;RATE_TRY=Date.now();const t=todayISO();
+  const L=await fetchRates();if(TAB==='cfg')renderRateCfg();if(TAB==='home'||TAB==='fin')try{renderAll();}catch(e){}
+  if($('#fxModal').classList.contains('open'))renderFx();if(force&&CLOUD&&(!USER||!PULLED))return L;if(!L||DB.rateSrc==='manual'||!L[DB.rateSrc])return;if(DB.rates[t]&&DB.rateAuto!==t&&DB.rateAuto!==undefined)return;const v=r8(L[DB.rateSrc||'oficial']?.v||0);if(v>0&&DB.rates[t]!==v){DB.rates[t]=v;DB.rateAuto=t;save();}return L;}
 setInterval(()=>{if(document.visibilityState==='visible')autoRate();},30*60000);
 function setTodayRate(v){v=parseFloat(v??$('#rateToday').value);if(!(v>0)){alert('Escribe una tasa válida');return;}DB.rates[todayISO()]=r8(v);DB.rateAuto=null;save();toast('Tasa de hoy guardada','Bs '+fmtRate(v)+' por $');}
 function delRate(k){if(!confirm('¿Borrar la tasa del '+fDate(k)+'?'))return;delete DB.rates[k];save();}
@@ -1970,7 +1979,7 @@ document.querySelectorAll('.overlay').forEach(o=>{new MutationObserver(syncLock)
 document.querySelectorAll('.field').forEach(f=>{const l=f.querySelector('label'),i=f.querySelector('input,select,textarea');if(l&&i&&i.id&&!l.htmlFor)l.htmlFor=i.id;});
 Object.entries({fType:'Filtrar por tipo',fOwner:'Filtrar por titular',fAcct:'Filtrar por cuenta'}).forEach(([id,t])=>{const e=document.getElementById(id);if(e&&!e.getAttribute('aria-label'))e.setAttribute('aria-label',t);});
 /* ===== Aviso de versión nueva ===== */
-const BUILD='2026-12-18a',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
+const BUILD='2026-12-18b',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
 async function checkUpdate(){if(Date.now()-UPD_AT<10*60000)return;UPD_AT=Date.now();
   try{const t=await (await fetch(APP_URL+'index.html?t='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);
     if(m&&m[1]!==BUILD&&!$('#updBar')){const b=document.createElement('div');b.id='updBar';b.className='updbar';
@@ -1982,8 +1991,8 @@ const LATK={COP:'cop',PEN:'pen'},isLat=c=>!!LATK[c],LATN={cop:'peso',pen:'sol'};
 let FX=(()=>{try{return JSON.parse(localStorage.getItem('mf_fxs'))||null}catch(e){return null}})()||{from:'USD',to:'VES',src:'usdt',mine:'',a:'100',last:'a'};FX.date=null;
 const fxSave=()=>{try{const{date,...k}=FX;localStorage.setItem('mf_fxs',JSON.stringify(k));}catch(e){}};
 function parseAmt(t,cur){const v=String(t||'').trim().replace(/[^\d.,-]/g,'');if(!v)return NaN;
-  if(cur==='VES'&&/^-?\d{1,3}(\.\d{3})+$/.test(v))return +v.replace(/\./g,'');
-  if(cur!=='VES'&&/^-?\d{1,3}(,\d{3})+$/.test(v))return +v.replace(/,/g,'');
+  if(['VES','COP','EUR'].includes(cur)&&/^-?\d{1,3}(\.\d{3})+$/.test(v))return +v.replace(/\./g,'');
+  if(!['VES','COP','EUR'].includes(cur)&&/^-?\d{1,3}(,\d{3})+$/.test(v))return +v.replace(/,/g,'');
   return fxParse(v);}
 function fxParse(t){t=String(t||'').replace(/[^\d.,-]/g,'');if(!t)return NaN;const c=t.lastIndexOf(','),d=t.lastIndexOf('.');
   if(c>-1&&d>-1)return c>d?+t.replace(/\./g,'').replace(',','.'):+t.replace(/,/g,'');
@@ -2023,25 +2032,28 @@ async function fxSetDate(v){const t=todayISO();FX.date=v&&v<t?v:null;$('#fxDateI
 function renderFx(){const L=R(),past=!!FX.date,loading=past?!HIST:!LIVE;
   $('#fxDayLbl').textContent=past?fxDayLbl(FX.date):'Hoy · '+new Date().toLocaleDateString('es',{day:'numeric',month:'short'});
   $('#fxDateIn').max=todayISO();$('#fxToday').classList.toggle('hidden',!past);$('.fxdate').classList.toggle('past',past);
-  const card=(k,name,sub,pre)=>{const v=L[k]?.v,ap=L[k]?.approx;return `<button type="button" class="fxr" data-k="${k}" onclick="fxCard('${k}')">
+  const em=fxEurMode(),EN={oficial:['Euro BCV','Bs por €'],paralelo:['Euro paralelo','Bs por €'],usdt:['Euro vía USDT','Bs por € (USDT)'],eur:['Dólar BCV','Bs por $ · volver a $']};
+  const card=(k,name,sub,pre)=>{if(em&&EN[k]){[name,sub]=EN[k];}const v=em&&k!=='eur'&&EN[k]?(fxBsEur(k)||0):em&&k==='eur'?L.oficial?.v:L[k]?.v,ap=em&&k==='usdt'?true:L[k]?.approx;return `<button type="button" class="fxr" data-k="${k}" onclick="fxCard('${k}')">
     <small>${name}</small><b>${v?(ap?'≈ ':'')+pre+fmtRate(v):loading?'<span class="fxload"></span>':'<span class="muted">—</span>'}</b><span>${v?(ap?'promedio aprox.':sub)+(past?(L[k].day&&L[k].day!==FX.date?' · del '+fxDayLbl(L[k].day):''):' · '+fxAgo(L[k].d)):loading?'buscando…':past?'sin datos ese día':'sin datos'}</span><i class="ok">✓</i></button>`;};
   $('#fxRates').innerHTML=card('oficial','Dólar BCV','Bs por $','Bs ')+card('paralelo','Paralelo','Bs por $','Bs ')+card('usdt','USDT (P2P)','promedio P2P','Bs ')+card('eur','Euro BCV','Bs por €','Bs ')+card('cop','Peso col.','COP por $','')+card('pen','Sol peruano','PEN por $','');
   if(!$('#fxMine')||document.activeElement!==$('#fxMine'))$('#fxMineBox').innerHTML=`<div class="fxmine"><button type="button" onclick="fxSrc('mine')">✏️ Mi tasa</button><input id="fxMine" inputmode="decimal" placeholder="Bs por $ que acordaste" value="${esc(FX.mine||'')}" oninput="FX.mine=this.value;if(FX.src!=='mine'){FX.src='mine';if(FX.from!=='VES'&&FX.to!=='VES')fxSet(isLat(FX.from)?'from':'to','VES');}fxCalc()"></div>`;
   fxCalc();}
 function fxMark(){const has=c=>FX.from===c||FX.to===c,ves=has('VES');
-  document.querySelectorAll('#fxRates .fxr').forEach(b=>{const k=b.dataset.k;b.classList.toggle('sel',k==='cop'?has('COP'):k==='pen'?has('PEN'):k==='eur'?has('EUR'):(ves&&FX.src===k));});
+  document.querySelectorAll('#fxRates .fxr').forEach(b=>{const k=b.dataset.k;b.classList.toggle('sel',k==='cop'?has('COP'):k==='pen'?has('PEN'):k==='eur'?(has('EUR')&&!ves):(ves&&FX.src===k));});
   $('#fxMineBox .fxmine')?.classList.toggle('sel',ves&&FX.src==='mine');}
 function fxShowSel(){setTimeout(()=>{const c=$('#fxRates'),b=c.querySelector('.fxr.sel');if(!b)return;const l=b.offsetLeft-c.offsetLeft,r=l+b.offsetWidth;if(l<c.scrollLeft||r>c.scrollLeft+c.clientWidth*.88)c.scrollTo({left:Math.max(0,l-8),behavior:'smooth'});},40);}
 function fxSet(side,c){FX[side]=c;$(side==='from'?'#fxFrom':'#fxTo').value=c;}
 const fxOther=s=>s==='from'?'to':'from';
-function fxCard(k){if(k==='cop'||k==='pen')return fxPick(k.toUpperCase());if(k==='eur')return fxPickEur();fxSrc(k);}
+function fxEurMode(){const h=c=>FX.from===c||FX.to===c;return h('EUR')&&h('VES');}
+function fxBackUsd(){const es=FX.from==='EUR'?'from':'to';fxSet(es,FX.src==='usdt'?'USDT':'USD');fxSave();renderFx();fxShowSel();}
+function fxCard(k){if(k==='cop'||k==='pen')return fxPick(k.toUpperCase());if(k==='eur')return fxEurMode()?fxBackUsd():fxPickEur();fxSrc(k);}
 function fxSrc(k){FX.src=k;
   if(FX.from!=='VES'&&FX.to!=='VES')fxSet(isLat(FX.from)?'from':'to','VES');
   const vs=FX.from==='VES'?'from':'to',os=fxOther(vs);if(FX[os]==='VES'||isLat(FX[os]))fxSet(os,'USD');
-  if(k==='usdt'&&FX[os]==='USD')fxSet(os,'USDT');else if((k==='oficial'||k==='paralelo')&&FX[os]==='USDT')fxSet(os,'USD');
+  if(FX[os]!=='EUR'){if(k==='usdt'&&FX[os]==='USD')fxSet(os,'USDT');else if((k==='oficial'||k==='paralelo')&&FX[os]==='USDT')fxSet(os,'USD');}
   fxSave();renderFx();fxShowSel();if(k==='mine')setTimeout(()=>{const i=$('#fxMine');i.focus();try{i.setSelectionRange(i.value.length,i.value.length);}catch(e){}},30);}
 function fxPickEur(){if(FX.from!=='EUR'&&FX.to!=='EUR'){const vs=FX.from==='VES'?'from':FX.to==='VES'?'to':null;if(vs)fxSet(fxOther(vs),'EUR');else{fxSet('from','EUR');fxSet('to','VES');}}
-  if(FX.src==='usdt'||FX.src==='mine')FX.src='oficial';fxSave();renderFx();fxShowSel();}
+  if(FX.src==='mine')FX.src='oficial';fxSave();renderFx();fxShowSel();}
 function fxPick(c){c=c||'COP';if(FX.from!==c&&FX.to!==c)fxSet(FX.from==='VES'||isLat(FX.from)?'from':'to',c);
   const cs=FX.from===c?'from':'to',os=fxOther(cs);if(isLat(FX[os])||FX[os]==='VES')fxSet(os,'USD');fxSave();fxCalc();fxShowSel();}
 function fxCalc(){FX.from=$('#fxFrom').value;FX.to=$('#fxTo').value;const has=c=>FX.from===c||FX.to===c,bs=has('VES'),cop=has('COP'),eur=has('EUR');
@@ -2065,11 +2077,10 @@ function fxCalc(){FX.from=$('#fxFrom').value;FX.to=$('#fxTo').value;const has=c=
     :!at?'⚠️ Sin tasas todavía. Revisa tu conexión.':(navigator.onLine===false||Date.now()-at>6*3600000)?`⚠️ Sin conexión · usando las tasas guardadas ${fxAgo(new Date(at).toISOString())}`:`🟢 Tasas actualizadas ${fxAgo(new Date(at).toISOString())}`;
   fxMark();fxSave();}
 async function fxRefresh(){const b=$('#fxRefresh');if(b.disabled)return;b.disabled=true;b.classList.add('busy');
-  try{RATE_TRY=0;if(LIVE)LIVE._at=0;await autoRate();if(FX.date){if(HIST)HIST._at=0;await loadHist();}renderFx();
-    toast(LIVE&&Date.now()-(LIVE._at||0)<60000?'Tasas actualizadas':'No se pudo actualizar',LIVE&&Date.now()-(LIVE._at||0)<60000?'Ya tienes los valores más recientes':'Revisa tu conexión');}
+  try{const L=await autoRate(true);if(FX.date){if(HIST)HIST._at=0;await loadHist();}renderFx();
+    if(L)toast('Tasas actualizadas','Ya tienes los valores más recientes');
+    else toast('No se pudo actualizar',navigator.onLine===false?'Parece que no hay internet':'Las páginas de tasas no respondieron. Intenta en un momento');}
   finally{b.disabled=false;b.classList.remove('busy');}}
-function openHelp(){$('#helpModal').classList.add('open');$('#helpModal .mbody').scrollTop=0;try{localStorage.setItem('mf_help','1');}catch(e){}$('#helpBtn').classList.remove('new');}
-if(!localStorage.getItem('mf_help'))setTimeout(()=>$('#helpBtn')?.classList.add('new'),0);
 function fxSwap(){const f=FX.from;FX.from=FX.to;FX.to=f;$('#fxFrom').value=FX.from;$('#fxTo').value=FX.to;const a=$('#fxA').value,b=$('#fxB').value;$('#fxA').value=b;$('#fxB').value=a;FX.last=FX.last==='a'?'b':'a';
   const sw=$('.fxswap');sw.classList.remove('spin');void sw.offsetWidth;sw.classList.add('spin');fxCalc();}
 function fxCopy(){const A=$('#fxA').value,B=$('#fxB').value;if(!A||!B){toast('Escribe un monto primero');return;}
