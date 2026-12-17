@@ -934,25 +934,13 @@ comisión 30
         <div id="catList"></div>
         <div class="toolbar" style="margin:8px 0 0"><button class="btn sm" onclick="addCat('gasto')">+ Categoría de gasto</button><button class="btn sm" onclick="addCat('ingreso')">+ Categoría de ingreso</button></div>
       </div>
-      <div style="order:4" class="card">
-        <h2>Respaldo</h2>
-        <p class="hint">Los datos viven en este navegador. Guarda un respaldo seguido (por ejemplo en iCloud Drive).</p>
-        <div class="toolbar">
-          <button class="btn primary" onclick="downloadBackup()">💾 Guardar respaldo</button>
-          <button class="btn" onclick="$('#restoreFile').click()">📂 Cargar respaldo</button>
-          <input type="file" id="restoreFile" accept=".json,application/json" class="hidden" onchange="restoreBackup(this)">
-        </div>
-        <p class="muted" id="lastBackup" style="font-size:13px"></p>
-      </div>
       <div style="order:5" class="card">
-        <h2>☁️ Nube</h2>
+        <h2>⚙️ Tu cuenta y tus datos</h2>
         <p class="hint" id="cloudInfo"></p>
-        <div class="toolbar" id="cloudBtns"><button class="btn" onclick="syncNow()">🔄 Sincronizar ahora</button><button class="btn danger" onclick="logout()">Cerrar sesión</button></div>
-      </div>
-      <div style="order:6" class="card">
-        <h2>Probar</h2>
-        <p class="hint">Carga datos de ejemplo para ver el dashboard lleno (reemplaza los datos actuales).</p>
-        <div class="toolbar"><button class="btn" onclick="showTab('notes')">📝 Importar notas</button><button class="btn gold" onclick="loadDemo()">Cargar ejemplo</button><button class="btn danger" onclick="wipeAll()">Borrar todo</button></div>
+        <div class="toolbar"><button class="btn primary" onclick="downloadBackup()">💾 Guardar respaldo</button><button class="btn" onclick="$('#restoreFile').click()">📂 Cargar respaldo</button><button class="btn" onclick="showTab('notes')">📝 Importar notas</button>
+          <input type="file" id="restoreFile" accept=".json,application/json" class="hidden" onchange="restoreBackup(this)"></div>
+        <p class="muted" id="lastBackup" style="font-size:13px;margin:6px 2px 14px"></p>
+        <div class="toolbar" id="cloudBtns" style="border-top:1px solid var(--line);padding-top:14px"><button class="btn cl-only" onclick="syncNow()">🔄 Sincronizar ahora</button><button class="btn danger" onclick="wipeAll()">🗑️ Borrar todo</button><button class="btn danger cl-only" onclick="logout()">Cerrar sesión</button></div>
       </div>
       </div>
     </div>
@@ -993,7 +981,7 @@ comisión 30
       <button data-t="ingreso"><span class="c" style="background:var(--t-navy);color:var(--navy)"><svg class="i"><use href="#i-coin"/></svg></span>Ingreso</button>
     </div>
     <p class="muted" id="typeHint" style="margin:0 0 12px;font-size:13px;text-align:center"></p>
-    <div class="field"><input type="number" id="mAmount" class="amountin" step="0.01" min="0" inputmode="decimal" placeholder="$0.00"></div>
+    <div class="field"><input type="text" id="mAmount" class="amountin" inputmode="decimal" autocomplete="off" placeholder="$0.00"></div>
     <div class="curlbl" id="mCurLbl"></div>
     <div class="balinfo hidden" id="mBalInfo" aria-live="polite"></div>
     <div id="wFin" class="hidden">
@@ -1539,7 +1527,7 @@ function updBs(){const cur=acctCur($('#mAcct').value),tcur=acctCur($('#mToAcct')
   $('#wBs').classList.toggle('hidden',!(needRate||tr));$('#wRateF').classList.toggle('hidden',!needRate);
   $('#wToAmt').classList.toggle('hidden',!tr);$('#wBsEq').classList.toggle('hidden',tr||!needRate);
   if(needRate&&!$('#mRate').value){const r=rateOn($('#mDate').value||todayISO());if(r)$('#mRate').value=r;}
-  const a=+$('#mAmount').value,r=+$('#mRate').value;
+  const a=mAmt(),r=+$('#mRate').value;
   if(bsOut)$('#mBs').value=a&&r?fmtCur(a*r,'VES'):'';else if(cur==='VES')$('#mBs').value=a&&r?'≈ '+fmt(a/r):'';
   if(tr){$('#mToAmtLbl').textContent='Llega a '+acctName($('#mToAcct').value)+' ('+(tcur==='VES'?'Bs':tcur==='USDT'?'USDT':'$')+')';
     if(!TOAMT_MANUAL){const usd=cur==='VES'?(r?a/r:0):a,to=tcur==='VES'?usd*r:usd;$('#mToAmt').value=a&&to?Math.round(to*100)/100:'';}}
@@ -1551,16 +1539,16 @@ $('#mToAmt').addEventListener('input',()=>{TOAMT_MANUAL=true;});
 let FEE_MODE='pct';
 function feeDefaults(){const o=DB.owners.find(x=>x.id===$('#mOwner').value);if(!o||o.id==='yo')return 0;return +(MTYPE==='entrada'?o.feeIn:o.feeOut)||0;}
 function updFeeVis(){const show=(MTYPE==='entrada'||MTYPE==='salida')&&$('#mOwner').value!=='yo';$('#wFee').classList.toggle('hidden',!show);return show;}
-function updFeeRes(){const on=$('#mFeeOn').checked,a=+$('#mAmount').value||0,f=on?(+$('#mFee').value||0):0,who=ownerName($('#mOwner').value);
+function updFeeRes(){const on=$('#mFeeOn').checked,a=mAmt()||0,f=on?(+$('#mFee').value||0):0,who=ownerName($('#mOwner').value);
   ['#mFeePct','#mFee'].forEach(x=>$(x).disabled=!on);
   const c=acctCur($('#mAcct').value),F=x=>fmtCur(x,c);
   $('#mFeeRes').textContent=!on?'Sin comisión en este movimiento':MTYPE==='entrada'?`Ganas ${F(f)} · a ${who} le quedan ${F(a-f)}`:`Ganas ${F(f)} · a ${who} se le descuentan ${F(a+f)} en total`;checkWarn();}
-function recalcFee(){const a=+$('#mAmount').value||0,p=+$('#mFeePct').value||0;$('#mFee').value=a&&p?(Math.round(a*p)/100).toFixed(2):'';updFeeRes();}
+function recalcFee(){const a=mAmt()||0,p=+$('#mFeePct').value||0;$('#mFee').value=a&&p?(Math.round(a*p)/100).toFixed(2):'';updFeeRes();}
 function resetFee(){const p=feeDefaults();$('#mFeePct').value=p||'';$('#mFeeOn').checked=p>0;FEE_MODE='pct';updFeeVis();recalcFee();}
 function initFee(m){if(m&&(m.type==='entrada'||m.type==='salida')){$('#mFeeOn').checked=+m.fee>0;$('#mFee').value=+m.fee>0?(+m.fee).toFixed(2):'';
   $('#mFeePct').value=+m.fee>0&&m.amount?Math.round(m.fee/m.amount*10000)/100:(feeDefaults()||'');FEE_MODE='abs';updFeeVis();updFeeRes();}else resetFee();}
 $('#mFeePct').addEventListener('input',()=>{FEE_MODE='pct';recalcFee();});
-$('#mFee').addEventListener('input',()=>{FEE_MODE='abs';const a=+$('#mAmount').value;$('#mFeePct').value=a?Math.round(+$('#mFee').value/a*10000)/100:'';updFeeRes();});
+$('#mFee').addEventListener('input',()=>{FEE_MODE='abs';const a=mAmt();$('#mFeePct').value=a?Math.round(+$('#mFee').value/a*10000)/100:'';updFeeRes();});
 $('#mAmount').addEventListener('input',()=>{if(FEE_MODE==='pct')recalcFee();else updFeeRes();});
 $('#mOwner').addEventListener('change',resetFee);$('#mOwner').addEventListener('change',checkWarn);
 $('#mFeeOn').addEventListener('change',()=>{if($('#mFeeOn').checked&&!(+$('#mFee').value)){if(!(+$('#mFeePct').value))$('#mFeePct').value=feeDefaults()||'';recalcFee();}else updFeeRes();});
@@ -1568,7 +1556,7 @@ function curFee(){return(MTYPE==='entrada'||MTYPE==='salida')&&$('#mOwner').valu
 function updBalInfo(){const el=$('#mBalInfo');const t=MTYPE,acc=$('#mAcct').value;if(!el)return;if(t==='comision'||!acc){el.classList.add('hidden');return;}
   const own=(t==='gasto'||t==='ingreso')?'yo':$('#mOwner').value,cur=acctCur(acc),F=x=>fmtCur(x,cur);let have=balances()[acc]?.[own]||0;
   if(EDIT){const old=DB.movs.find(m=>m.id===EDIT);if(old)effects(old).forEach(e=>{if(e.acc===acc&&e.owner===own)have-=e.d;});}
-  const a=+$('#mAmount').value||0,fee=curFee(),plus=t==='ingreso'||t==='entrada',after=plus?have+a-(t==='entrada'?fee:0):have-a-(t==='salida'?fee:0);
+  const a=mAmt()||0,fee=curFee(),plus=t==='ingreso'||t==='entrada',after=plus?have+a-(t==='entrada'?fee:0):have-a-(t==='salida'?fee:0);
   const lbl={gasto:'este gasto',ingreso:'este ingreso',entrada:'recibir esto',salida:'entregar esto',traspaso:'el traspaso'}[t]||'esto';
   const whose=own==='yo'?'Tienes':'De '+esc(ownerName(own))+' hay';
   el.innerHTML=`<div><small>${whose} en ${esc(acctName(acc))}</small><b class="${have<-0.005?'neg':''}">${F(have)}</b></div><span class="arr">→</span><div><small>${a?'Después de '+lbl:'Escribe el monto'}</small><b class="${a?(after<-0.005?'neg':plus?'pos':''):'muted'}">${a?F(after):'—'}</b></div>`;
@@ -1576,7 +1564,7 @@ function updBalInfo(){const el=$('#mBalInfo');const t=MTYPE,acc=$('#mAcct').valu
 function checkWarn(){updBalInfo();const w=$('#mWarn');w.classList.add('hidden');
   if(MTYPE!=='entrada'&&MTYPE!=='ingreso'){const b=balances(),acc=$('#mAcct').value,own=MTYPE==='gasto'?'yo':$('#mOwner').value;let have=b[acc]?.[own]||0;
     if(EDIT){const old=DB.movs.find(m=>m.id===EDIT);effects(old).forEach(e=>{if(e.acc===acc&&e.owner===own)have-=e.d;});}
-    const a=(+$('#mAmount').value||0)+(MTYPE==='salida'?curFee():0);if(a>have+0.005){w.textContent=`🔴 Ojo: en ${acctName(acc)} solo hay ${fmtCur(have,acctCur(acc))} de ${own==='yo'?'tu dinero':ownerName(own)}. Puedes guardarlo igual (quedará en negativo = adelanto).`;w.classList.remove('hidden');}}}
+    const a=(mAmt()||0)+(MTYPE==='salida'?curFee():0);if(a>have+0.005){w.textContent=`🔴 Ojo: en ${acctName(acc)} solo hay ${fmtCur(have,acctCur(acc))} de ${own==='yo'?'tu dinero':ownerName(own)}. Puedes guardarlo igual (quedará en negativo = adelanto).`;w.classList.remove('hidden');}}}
 function openMov(id,type){EDIT=id||null;const m=id?DB.movs.find(x=>x.id===id):null;
   if(!DB.accounts.length){alert('Primero agrega una cuenta.');showTab('accts');return;}
   const accs=DB.accounts.map(a=>({v:a.id,l:a.name})),owns=DB.owners.map(o=>({v:o.id,l:o.id==='yo'?ownerName('yo')+' (tú)':o.name}));
@@ -1615,7 +1603,8 @@ const BOOT=Date.now();
 document.addEventListener('touchmove',e=>{const lg=$('#login');if((lg.classList.contains('open')||!$('#splash').classList.contains('gone'))&&!e.target.closest('input,textarea'))e.preventDefault();},{passive:false});
 function setChrome(dark){document.documentElement.classList.toggle('auth',dark);$('#themeColor').setAttribute('content',dark?'#0b1f4b':'#f2f5fb');}
 function hideSplash(){const wait=Math.max(0,1100-(Date.now()-BOOT));setTimeout(()=>{$('#splash').classList.add('gone');if(!$('#login').classList.contains('open'))setChrome(false);},wait);}
-function saveMov(){const amount=Math.round(parseFloat($('#mAmount').value)*100)/100;if(!(amount>0)){alert('Escribe un monto mayor a 0');return;}
+function mAmt(){const v=parseAmt($('#mAmount').value,acctCur($('#mAcct').value));return isFinite(v)?v:0;}
+function saveMov(){const amount=Math.round(mAmt()*100)/100;if(!(amount>0)){alert('Escribe un monto mayor a 0');return;}
   const m={id:EDIT||uid(),created:EDIT?(DB.movs.find(x=>x.id===EDIT).created):Date.now(),type:MTYPE,date:$('#mDate').value||todayISO(),amount,account:$('#mAcct').value,owner:$('#mOwner').value,note:$('#mNote').value.trim()};
   const cur=acctCur(m.account),rt=parseFloat($('#mRate').value)||null;
   if(MTYPE==='traspaso'){m.toAccount=$('#mToAcct').value;if(m.toAccount===m.account){alert('La cuenta destino debe ser distinta');return;}
@@ -1677,8 +1666,8 @@ function renderCfg(){
     ${i>0?`<button class="btn sm danger" onclick="delOwner('${o.id}')">Quitar</button>`:''}</div>
     <div class="fees"><label>% al recibir Zelle<input type="number" step="0.01" min="0" inputmode="decimal" value="${o.feeIn||''}" placeholder="0" onchange="setFee('${o.id}','feeIn',this.value)"></label>
     <label>% al entregar<input type="number" step="0.01" min="0" inputmode="decimal" value="${o.feeOut||''}" placeholder="0" onchange="setFee('${o.id}','feeOut',this.value)"></label></div></div>`).join('');
-  $('#cloudInfo').innerHTML=CLOUD&&USER?`Conectado como <b>${esc(USER.email||'')}</b>. Tus datos se guardan en la nube y se ven igual en la Mac y en el iPhone.`:CLOUD?'No has iniciado sesión.':'Modo local: los datos viven solo en este equipo. Para usarla también en el iPhone, conéctala a la nube (ver la guía).';
-  $('#cloudBtns').classList.toggle('hidden',!(CLOUD&&USER));
+  $('#cloudInfo').innerHTML=CLOUD&&USER?`Conectado como <b>${esc(USER.email||'')}</b>`:CLOUD?'No has iniciado sesión.':'Modo local: los datos viven solo en este equipo.';
+  document.querySelectorAll('#cloudBtns .cl-only').forEach(b=>b.classList.toggle('hidden',!(CLOUD&&USER)));
   fillSelect($('#defOwner'),DB.owners.map(o=>({v:o.id,l:o.id==='yo'?'Tú':o.name})),DB.defaultOwner);
   $('#frMode').checked=FM();renderRateCfg();renderCats();
   $('#lastBackup').textContent=DB.lastBackup?'Último respaldo: '+new Date(DB.lastBackup).toLocaleString('es'):'Aún no has guardado un respaldo.';}
@@ -1975,7 +1964,7 @@ document.querySelectorAll('.overlay').forEach(o=>{new MutationObserver(syncLock)
 document.querySelectorAll('.field').forEach(f=>{const l=f.querySelector('label'),i=f.querySelector('input,select,textarea');if(l&&i&&i.id&&!l.htmlFor)l.htmlFor=i.id;});
 Object.entries({fType:'Filtrar por tipo',fOwner:'Filtrar por titular',fAcct:'Filtrar por cuenta'}).forEach(([id,t])=>{const e=document.getElementById(id);if(e&&!e.getAttribute('aria-label'))e.setAttribute('aria-label',t);});
 /* ===== Aviso de versión nueva ===== */
-const BUILD='2026-12-17e',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
+const BUILD='2026-12-17g',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
 async function checkUpdate(){if(Date.now()-UPD_AT<10*60000)return;UPD_AT=Date.now();
   try{const t=await (await fetch(APP_URL+'index.html?t='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);
     if(m&&m[1]!==BUILD&&!$('#updBar')){const b=document.createElement('div');b.id='updBar';b.className='updbar';
