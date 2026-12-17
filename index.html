@@ -1979,7 +1979,7 @@ document.querySelectorAll('.overlay').forEach(o=>{new MutationObserver(syncLock)
 document.querySelectorAll('.field').forEach(f=>{const l=f.querySelector('label'),i=f.querySelector('input,select,textarea');if(l&&i&&i.id&&!l.htmlFor)l.htmlFor=i.id;});
 Object.entries({fType:'Filtrar por tipo',fOwner:'Filtrar por titular',fAcct:'Filtrar por cuenta'}).forEach(([id,t])=>{const e=document.getElementById(id);if(e&&!e.getAttribute('aria-label'))e.setAttribute('aria-label',t);});
 /* ===== Aviso de versión nueva ===== */
-const BUILD='2026-12-18b',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
+const BUILD='2026-12-18c',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
 async function checkUpdate(){if(Date.now()-UPD_AT<10*60000)return;UPD_AT=Date.now();
   try{const t=await (await fetch(APP_URL+'index.html?t='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);
     if(m&&m[1]!==BUILD&&!$('#updBar')){const b=document.createElement('div');b.id='updBar';b.className='updbar';
@@ -2025,8 +2025,16 @@ function fxConv(v,from,to,src){if(from===to)return v;if(from==='EUR'&&to==='VES'
 function fxAgo(iso){if(!iso)return'';const d=new Date(iso),m=(Date.now()-d)/60000;if(d.getHours()===0&&d.getMinutes()===0)return d.toDateString()===new Date().toDateString()?'hoy':d.toLocaleDateString('es',{day:'numeric',month:'short'});if(m<1)return'ahora';if(m<60)return'hace '+Math.round(m)+' min';
   if(d.toDateString()===new Date().toDateString())return'hoy '+d.toLocaleTimeString('es',{hour:'numeric',minute:'2-digit'});return d.toLocaleDateString('es',{day:'numeric',month:'short'});}
 const fxDayLbl=iso=>{const d=new Date(iso+'T12:00:00');const s=d.toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short',year:d.getFullYear()!==new Date().getFullYear()?'numeric':undefined});return s.charAt(0).toUpperCase()+s.slice(1);};
-function openFx(){['fxFrom','fxTo'].forEach(id=>$('#'+id).innerHTML=Object.entries(FXC).map(([k,o])=>`<option value="${k}">${o.l}</option>`).join(''));
-  FX.date=null;$('#fxFrom').value=FX.from;$('#fxTo').value=FX.to;if(FX.last==='b'){$('#fxB').value=FX.b||'';}else $('#fxA').value=FX.a||'';
+const VES_OPT=[['oficial','Bs Bolívar (BCV)'],['paralelo','Bs Bolívar (paralelo)'],['usdt','Bs Bolívar (USDT)',1],['mine','Bs Bolívar (mi tasa)',1]];
+const fxBase=v=>String(v||'').split(':')[0];
+function fxSyncSel(){const sv=c=>c==='VES'?'VES:'+(FX.src||'oficial'):c;$('#fxFrom').value=sv(FX.from);$('#fxTo').value=sv(FX.to);}
+function fxSelChange(side){const me=side==='from'?'#fxFrom':'#fxTo',ot=side==='from'?'#fxTo':'#fxFrom',v=$(me).value;
+  if(v.startsWith('VES:'))FX.src=v.slice(4);
+  if(fxBase(v)===fxBase($(ot).value)){FX[side==='from'?'to':'from']=FX[side];}
+  FX[side]=fxBase(v);if(FX.src==='usdt'&&FX.from!=='USDT'&&FX.to!=='USDT'&&(FX.from==='USD'||FX.to==='USD'))FX[FX.from==='USD'?'from':'to']='USDT';
+  fxSyncSel();fxSave();renderFx();fxShowSel();}
+function openFx(){['fxFrom','fxTo'].forEach(id=>$('#'+id).innerHTML=Object.entries(FXC).map(([k,o])=>k==='VES'?VES_OPT.map(([s2,l,h])=>`<option value="VES:${s2}"${h?' hidden':''}>${l}</option>`).join(''):`<option value="${k}">${o.l}</option>`).join(''));
+  FX.date=null;fxSyncSel();if(FX.last==='b'){$('#fxB').value=FX.b||'';}else $('#fxA').value=FX.a||'';
   renderFx();$('#fxModal').classList.add('open');$('#fxRates').scrollLeft=0;if(!LIVE||!LIVE.usdt||LIVE.usdt.approx||!LIVE.cop||!LIVE.pen||!LIVE.eur||Date.now()-(LIVE._at||0)>5*60000){RATE_TRY=0;autoRate();}}
 async function fxSetDate(v){const t=todayISO();FX.date=v&&v<t?v:null;$('#fxDateIn').value=FX.date||t;renderFx();if(FX.date&&(!HIST||Date.now()-(HIST._at||0)>6*3600000)){await loadHist();renderFx();}}
 function renderFx(){const L=R(),past=!!FX.date,loading=past?!HIST:!LIVE;
@@ -2042,7 +2050,7 @@ function fxMark(){const has=c=>FX.from===c||FX.to===c,ves=has('VES');
   document.querySelectorAll('#fxRates .fxr').forEach(b=>{const k=b.dataset.k;b.classList.toggle('sel',k==='cop'?has('COP'):k==='pen'?has('PEN'):k==='eur'?(has('EUR')&&!ves):(ves&&FX.src===k));});
   $('#fxMineBox .fxmine')?.classList.toggle('sel',ves&&FX.src==='mine');}
 function fxShowSel(){setTimeout(()=>{const c=$('#fxRates'),b=c.querySelector('.fxr.sel');if(!b)return;const l=b.offsetLeft-c.offsetLeft,r=l+b.offsetWidth;if(l<c.scrollLeft||r>c.scrollLeft+c.clientWidth*.88)c.scrollTo({left:Math.max(0,l-8),behavior:'smooth'});},40);}
-function fxSet(side,c){FX[side]=c;$(side==='from'?'#fxFrom':'#fxTo').value=c;}
+function fxSet(side,c){FX[side]=c;fxSyncSel();}
 const fxOther=s=>s==='from'?'to':'from';
 function fxEurMode(){const h=c=>FX.from===c||FX.to===c;return h('EUR')&&h('VES');}
 function fxBackUsd(){const es=FX.from==='EUR'?'from':'to';fxSet(es,FX.src==='usdt'?'USDT':'USD');fxSave();renderFx();fxShowSel();}
@@ -2056,7 +2064,7 @@ function fxPickEur(){if(FX.from!=='EUR'&&FX.to!=='EUR'){const vs=FX.from==='VES'
   if(FX.src==='mine')FX.src='oficial';fxSave();renderFx();fxShowSel();}
 function fxPick(c){c=c||'COP';if(FX.from!==c&&FX.to!==c)fxSet(FX.from==='VES'||isLat(FX.from)?'from':'to',c);
   const cs=FX.from===c?'from':'to',os=fxOther(cs);if(isLat(FX[os])||FX[os]==='VES')fxSet(os,'USD');fxSave();fxCalc();fxShowSel();}
-function fxCalc(){FX.from=$('#fxFrom').value;FX.to=$('#fxTo').value;const has=c=>FX.from===c||FX.to===c,bs=has('VES'),cop=has('COP'),eur=has('EUR');
+function fxCalc(){FX.from=fxBase($('#fxFrom').value)||FX.from;FX.to=fxBase($('#fxTo').value)||FX.to;fxSyncSel();const has=c=>FX.from===c||FX.to===c,bs=has('VES'),cop=has('COP'),eur=has('EUR');
   if(FX.last==='a'){const v=fxParse($('#fxA').value);FX.a=$('#fxA').value;const r=fxConv(v,FX.from,FX.to);$('#fxB').value=$('#fxA').value&&isFinite(r)?fxFmt(r):'';}
   else{const v=fxParse($('#fxB').value);FX.b=$('#fxB').value;const r=fxConv(v,FX.to,FX.from);$('#fxA').value=$('#fxB').value&&isFinite(r)?fxFmt(r):'';}
   const parts=[];
@@ -2081,7 +2089,7 @@ async function fxRefresh(){const b=$('#fxRefresh');if(b.disabled)return;b.disabl
     if(L)toast('Tasas actualizadas','Ya tienes los valores más recientes');
     else toast('No se pudo actualizar',navigator.onLine===false?'Parece que no hay internet':'Las páginas de tasas no respondieron. Intenta en un momento');}
   finally{b.disabled=false;b.classList.remove('busy');}}
-function fxSwap(){const f=FX.from;FX.from=FX.to;FX.to=f;$('#fxFrom').value=FX.from;$('#fxTo').value=FX.to;const a=$('#fxA').value,b=$('#fxB').value;$('#fxA').value=b;$('#fxB').value=a;FX.last=FX.last==='a'?'b':'a';
+function fxSwap(){const f=FX.from;FX.from=FX.to;FX.to=f;fxSyncSel();const a=$('#fxA').value,b=$('#fxB').value;$('#fxA').value=b;$('#fxB').value=a;FX.last=FX.last==='a'?'b':'a';
   const sw=$('.fxswap');sw.classList.remove('spin');void sw.offsetWidth;sw.classList.add('spin');fxCalc();}
 function fxCopy(){const A=$('#fxA').value,B=$('#fxB').value;if(!A||!B){toast('Escribe un monto primero');return;}
   const has=c=>FX.from===c||FX.to===c,bs=has('VES'),eur=has('EUR');
@@ -2129,8 +2137,8 @@ function fxShare(){const info=fxShareInfo();if(!info){toast('Escribe un monto pr
   else{fxCopyText(info.text);if(file){const l=document.createElement('a');l.href=URL.createObjectURL(file);l.download=file.name;document.body.appendChild(l);l.click();setTimeout(()=>URL.revokeObjectURL(l.href),4000);}}}
 function fxUseToday(){const r=fxBs();if(!(r>0))return;if(!FX.date){setTodayRate(r);return;}DB.rates[FX.date]=r8(r);save();toast('Tasa guardada','Bs '+fmtRate(r)+' · '+fxDayLbl(FX.date));}
 $('#fxA').addEventListener('input',()=>{FX.last='a';fxCalc();});$('#fxB').addEventListener('input',()=>{FX.last='b';fxCalc();});
-$('#fxFrom').addEventListener('change',()=>{if($('#fxFrom').value===$('#fxTo').value){$('#fxTo').value=FX.from;}fxCalc();});
-$('#fxTo').addEventListener('change',()=>{if($('#fxTo').value===$('#fxFrom').value){$('#fxFrom').value=FX.to;}fxCalc();});
+$('#fxFrom').addEventListener('change',()=>fxSelChange('from'));
+$('#fxTo').addEventListener('change',()=>fxSelChange('to'));
 addEventListener('online',()=>{if($('#fxModal').classList.contains('open')){RATE_TRY=0;autoRate();}});
 function renderAll(){document.body.classList.toggle('no-friend',!FM());if(!FM()&&ANA==='cambio')ANA='fin';backupBanner();if(TAB==='fin'){ANA==='cambio'?renderCambio():renderFin();}if(TAB==='home')renderHome();if(TAB==='movs')renderMovs();if(TAB==='accts')renderAccts();if(TAB==='cfg')renderCfg();;countUps();}
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>renderAll(),120);});
