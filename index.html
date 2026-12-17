@@ -68,6 +68,11 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .hero .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;position:relative;z-index:1}
 .hero .chip{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(6px);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;display:inline-flex;gap:6px;align-items:center}
 .hero .chip b{color:var(--gold-2)}
+.hero .hcur{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.hero .hcur span{display:flex;flex-direction:column;padding:8px 14px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);min-width:0}
+.hero .hcur small{font-size:11px;font-weight:700;opacity:.75;text-transform:uppercase;letter-spacing:.04em}
+.hero .hcur b{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:600px){.hero .hcur span{flex:1 1 calc(50% - 8px);padding:7px 11px}.hero .hcur b{font-size:14px}}
 
 /* quick actions */
 .quick{display:flex;justify-content:space-around;gap:8px;flex-wrap:wrap;padding:14px 10px}
@@ -346,10 +351,11 @@ html.auth,html.auth body{overflow:hidden;height:100%}
 .grid3>.card{display:flex;flex-direction:column}
 .cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
 .cols.rev{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+.cols.half{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .cols>.col{display:flex;flex-direction:column;gap:16px;min-width:0}
 .cols .card{min-width:0}
 @media (min-width:901px){.cols.eqcols{align-items:stretch}.cols.eqcols>.col:last-child>.card:last-child{flex:1;display:flex;flex-direction:column}.cols.eqcols #finList{overflow-y:auto;scrollbar-width:none}.cols.eqcols #finList::-webkit-scrollbar{display:none}}
-@media (max-width:900px){.cols,.cols.rev{grid-template-columns:minmax(0,1fr)}.cols>.col{display:contents}.cols{display:flex;flex-direction:column}}
+@media (max-width:900px){.cols,.cols.rev,.cols.half{grid-template-columns:minmax(0,1fr)}.cols>.col{display:contents}.cols{display:flex;flex-direction:column}}
 .grid3>.card>.empty,.grid3>.card>.mlist:only-of-type:empty+*{flex:1}
 .grid3>.card .empty{flex:1;justify-content:center}
 .grid3>.card>.chart:last-child{margin-top:auto}
@@ -899,7 +905,7 @@ comisión 30
   <!-- ============ AJUSTES ============ -->
   <section id="tab-cfg" class="hidden">
     <div class="pagehead"><div class="eyebrow">Ajustes de la app</div><h1>Configuración</h1></div>
-    <div class="cols rev">
+    <div class="cols half">
       <div class="col">
       <div style="order:1" class="card">
         <h2>💱 Tasa del dólar</h2><p class="hint">En Venezuela cambia todos los días. Se usa para pasar tus bolívares a dólares.</p>
@@ -920,6 +926,14 @@ comisión 30
         <div class="field" style="margin-top:14px"><label>Titular por defecto en entradas y salidas</label><select id="defOwner" onchange="DB.defaultOwner=this.value;save()"></select></div>
         </div>
       </div>
+      </div>
+      <div class="col">
+      <div style="order:3" class="card">
+        <h2>🏷️ Categorías y presupuestos</h2><p class="hint">Pon un tope mensual en dólares a cada gasto. <span class="sem g" style="font-size:10px">Vas bien</span> <span class="sem y" style="font-size:10px">Cerca del tope</span> <span class="sem r" style="font-size:10px">Te pasaste</span></p>
+        <div class="scopeseg" id="catScope" style="max-width:360px"><button type="button" data-s="empresa" class="on">🏢 Empresa</button><button type="button" data-s="personal">🏠 Personal</button></div>
+        <div id="catList"></div>
+        <div class="toolbar" style="margin:8px 0 0"><button class="btn sm" onclick="addCat('gasto')">+ Categoría de gasto</button><button class="btn sm" onclick="addCat('ingreso')">+ Categoría de ingreso</button></div>
+      </div>
       <div style="order:4" class="card">
         <h2>Respaldo</h2>
         <p class="hint">Los datos viven en este navegador. Guarda un respaldo seguido (por ejemplo en iCloud Drive).</p>
@@ -939,14 +953,6 @@ comisión 30
         <h2>Probar</h2>
         <p class="hint">Carga datos de ejemplo para ver el dashboard lleno (reemplaza los datos actuales).</p>
         <div class="toolbar"><button class="btn" onclick="showTab('notes')">📝 Importar notas</button><button class="btn gold" onclick="loadDemo()">Cargar ejemplo</button><button class="btn danger" onclick="wipeAll()">Borrar todo</button></div>
-      </div>
-      </div>
-      <div class="col">
-      <div style="order:3" class="card">
-        <h2>🏷️ Categorías y presupuestos</h2><p class="hint">Pon un tope mensual en dólares a cada gasto. <span class="sem g" style="font-size:10px">Vas bien</span> <span class="sem y" style="font-size:10px">Cerca del tope</span> <span class="sem r" style="font-size:10px">Te pasaste</span></p>
-        <div class="scopeseg" id="catScope" style="max-width:360px"><button type="button" data-s="empresa" class="on">🏢 Empresa</button><button type="button" data-s="personal">🏠 Personal</button></div>
-        <div id="catList"></div>
-        <div class="toolbar" style="margin:8px 0 0"><button class="btn sm" onclick="addCat('gasto')">+ Categoría de gasto</button><button class="btn sm" onclick="addCat('ingreso')">+ Categoría de ingreso</button></div>
       </div>
       </div>
     </div>
@@ -1246,6 +1252,10 @@ function svgEl(w,h){return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${
 function niceMax(v){if(v<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(v)));const n=v/p;return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p;}
 
 /* ================= Inicio ================= */
+function heroCur(b){const t={};DB.accounts.forEach(a=>{const c=a.cur||'USD';t[c]=(t[c]||0)+Object.values(b[a.id]||{}).reduce((x,y)=>x+y,0);});
+  const ord=['USD','USDT','VES'].filter(c=>c in t).concat(Object.keys(t).filter(c=>!['USD','USDT','VES'].includes(c)));if(ord.length<2&&ord[0]==='USD')return'';
+  const nm={USD:'En dólares',USDT:'En USDT',VES:'En bolívares'};
+  return `<div class="hcur">${ord.map(c=>`<span><small>${nm[c]||c}</small><b>${fmtCur(t[c],c)}</b></span>`).join('')}</div>`;}
 function renderHome(){
   const b=balances(),bu=balUSD(b),ord=viewOwners();
   const per={};DB.owners.forEach(o=>per[o.id]=0);DB.accounts.forEach(a=>DB.owners.forEach(o=>per[o.id]+=bu[a.id]?.[o.id]||0));
@@ -1256,7 +1266,7 @@ function renderHome(){
   const ht=$('#heroTotal');ht.dataset.n=total;ht.dataset.k='hero';
   const r=curRate();
   $('#heroChips').innerHTML=`<span class="chip"><i class="dot" style="background:var(--me)"></i>Tuyo <b>${fmt(per.yo||0)}</b></span>${FM()?`<span class="chip"><i class="dot" style="background:var(--f1)"></i>Del amigo <b>${fmt(frT)}</b></span>`:''}`+
-    (r?`<span class="chip" onclick="openFx()" style="cursor:pointer">💱 Bs <b>${fmtRate(r)}</b></span>`:DB.accounts.some(a=>a.cur==='VES')?`<span class="chip warn" onclick="showTab('cfg')" style="cursor:pointer">⚠️ Falta la tasa del día</span>`:'');
+    (!r&&DB.accounts.some(a=>a.cur==='VES')?`<span class="chip warn" onclick="showTab('cfg')" style="cursor:pointer">⚠️ Falta la tasa del día</span>`:'')+heroCur(b);
   // tarjetas: dinero del amigo / tuyo
   $('#ownerCards').innerHTML=ord.map(o=>{const v=per[o.id];const isMe=o.id==='yo';
     const st=v<-0.005?{c:'r',t:isMe?'En negativo':'Le adelantaste'}:isMe?{c:'g',t:'Disponible'}:v>0.005?{c:'y',t:'Por entregar'}:{c:'g',t:'Al día'};
@@ -1645,13 +1655,13 @@ function openAcct(id){AEDIT=id||null;const a=id?DB.accounts.find(x=>x.id===id):{
   $('#acctModal').classList.add('open');if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>$('#aName').focus(),60);}
 function saveAcct(){const name=$('#aName').value.trim();if(!name){alert('Ponle un nombre');return;}
   const a={id:AEDIT||uid(),name,bank:$('#aBank').value.trim(),kind:$('#aKind').value,last4:$('#aLast4').value.trim(),style:$('#aStyle').value,cur:$('#aCur').value};
-  const bb=balances()[a.id]||{},adj=[];document.querySelectorAll('#aBalBox input').forEach(inp=>{if(inp.value==='')return;const nv=Math.round((parseFloat(inp.value)||0)*100)/100,cv=AEDIT?(bb[inp.dataset.o]||0):0,d=Math.round((nv-cv)*100)/100;
+  const bb=balances()[a.id]||{},adj=[];document.querySelectorAll('#aBalBox input').forEach(inp=>{if(inp.value==='')return;const nv=Math.round((parseAmt(inp.value,a.cur)||0)*100)/100,cv=AEDIT?(bb[inp.dataset.o]||0):0,d=Math.round((nv-cv)*100)/100;
     if(Math.abs(d)>=0.01)adj.push({id:uid(),created:Date.now(),type:'ajuste',date:todayISO(),amount:d,account:a.id,owner:inp.dataset.o,note:'Saldo ajustado',...(a.cur==='VES'&&curRate()?{rate:curRate()}:{})});});
   if(AEDIT)DB.accounts[DB.accounts.findIndex(x=>x.id===AEDIT)]=a;else DB.accounts.push(a);DB.movs.push(...adj);closeModal('acctModal');save();
   toast(AEDIT?'Cuenta actualizada':'Cuenta creada',adj.length?'Saldo listo: '+fmtCur(Object.values(balances()[a.id]||{}).reduce((s,v)=>s+v,0),a.cur):a.name);}
 function renderBalBox(id){const cur=$('#aCur').value,b=id?(balances()[id]||{}):{},sym=cur==='VES'?'Bs':cur==='USDT'?'USDT':'$';
   $('#aBalBox').innerHTML=(FM()?[DB.owners.find(o=>o.id==='yo'),...friends()]:[DB.owners.find(o=>o.id==='yo')]).filter(Boolean).map(o=>`<div class="balin"><span><i class="dot" style="background:${ownerVar(o.id)}"></i>${o.id==='yo'?'Tuyo':'De '+esc(o.name)}</span>
-    <div class="balfield"><em>${sym}</em><input type="number" step="0.01" inputmode="decimal" data-o="${o.id}" placeholder="0.00" value="${id?(Math.round((b[o.id]||0)*100)/100):''}"></div></div>`).join('');}
+    <div class="balfield"><em>${sym}</em><input type="text" inputmode="decimal" autocomplete="off" data-o="${o.id}" placeholder="0.00" value="${id?(Math.round((b[o.id]||0)*100)/100):''}"></div></div>`).join('');}
 function ajusteClick(id){const m=DB.movs.find(x=>x.id===id);if(!m)return;
   if(confirm(`Ajuste de saldo de ${fmtCur(+m.amount,acctCur(m.account))} en ${acctName(m.account)}.\n\n¿Quieres eliminarlo? (El saldo volverá a como estaba antes del ajuste.)`)){DB.movs=DB.movs.filter(x=>x.id!==id);save();toast('Ajuste eliminado');}}
 $('#aCur').addEventListener('change',()=>{const vals=[...document.querySelectorAll('#aBalBox input')].map(i=>i.value);renderBalBox(AEDIT);document.querySelectorAll('#aBalBox input').forEach((i,k)=>i.value=vals[k]??'');});
@@ -1965,7 +1975,7 @@ document.querySelectorAll('.overlay').forEach(o=>{new MutationObserver(syncLock)
 document.querySelectorAll('.field').forEach(f=>{const l=f.querySelector('label'),i=f.querySelector('input,select,textarea');if(l&&i&&i.id&&!l.htmlFor)l.htmlFor=i.id;});
 Object.entries({fType:'Filtrar por tipo',fOwner:'Filtrar por titular',fAcct:'Filtrar por cuenta'}).forEach(([id,t])=>{const e=document.getElementById(id);if(e&&!e.getAttribute('aria-label'))e.setAttribute('aria-label',t);});
 /* ===== Aviso de versión nueva ===== */
-const BUILD='2026-12-17d',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
+const BUILD='2026-12-17e',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
 async function checkUpdate(){if(Date.now()-UPD_AT<10*60000)return;UPD_AT=Date.now();
   try{const t=await (await fetch(APP_URL+'index.html?t='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);
     if(m&&m[1]!==BUILD&&!$('#updBar')){const b=document.createElement('div');b.id='updBar';b.className='updbar';
@@ -1976,6 +1986,10 @@ const FXC={USD:{l:'$ Dólar',s:'$'},USDT:{l:'₮ USDT',s:'USDT'},VES:{l:'Bs Bol�
 const LATK={COP:'cop',PEN:'pen'},isLat=c=>!!LATK[c],LATN={cop:'peso',pen:'sol'};
 let FX=(()=>{try{return JSON.parse(localStorage.getItem('mf_fxs'))||null}catch(e){return null}})()||{from:'USD',to:'VES',src:'usdt',mine:'',a:'100',last:'a'};FX.date=null;
 const fxSave=()=>{try{const{date,...k}=FX;localStorage.setItem('mf_fxs',JSON.stringify(k));}catch(e){}};
+function parseAmt(t,cur){const v=String(t||'').trim().replace(/[^\d.,-]/g,'');if(!v)return NaN;
+  if(cur==='VES'&&/^-?\d{1,3}(\.\d{3})+$/.test(v))return +v.replace(/\./g,'');
+  if(cur!=='VES'&&/^-?\d{1,3}(,\d{3})+$/.test(v))return +v.replace(/,/g,'');
+  return fxParse(v);}
 function fxParse(t){t=String(t||'').replace(/[^\d.,-]/g,'');if(!t)return NaN;const c=t.lastIndexOf(','),d=t.lastIndexOf('.');
   if(c>-1&&d>-1)return c>d?+t.replace(/\./g,'').replace(',','.'):+t.replace(/,/g,'');
   if(c>-1)return +t.replace(/\./g,'').replace(',','.');
