@@ -169,7 +169,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 /* nav */
 nav.bottom{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));z-index:60;
   display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:30px;padding:7px;box-shadow:0 12px 34px rgba(11,31,75,.18)}
-nav.bottom button{border:0;background:transparent;cursor:pointer;width:62px;height:52px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:800;color:var(--ink-3)}
+nav.bottom button{border:0;background:transparent;cursor:pointer;min-width:62px;width:auto;padding:0 8px;white-space:nowrap;height:52px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:800;color:var(--ink-3)}
 nav.bottom button.on{background:var(--t-navy);color:var(--navy)}
 nav.bottom .plus{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--gold-2),var(--gold));color:var(--navy);margin:0 6px;box-shadow:0 8px 18px rgba(217,164,0,.45)}
 nav.bottom .plus svg{width:26px;height:26px;stroke-width:2.6}
@@ -671,6 +671,32 @@ body.locked{position:fixed;left:0;right:0;overflow:hidden}
 @media (max-width:600px){.qrow{justify-content:flex-start}.qrow .qa{flex:0 0 calc((100% - 30px)/4.4)}}
 body.no-friend .qrow .qa{flex:1 0 64px}
 /* calculadora: día, carrusel de tasas */
+.bankcard.tappable{cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
+.bankcard.tappable:hover{transform:translateY(-2px);box-shadow:0 12px 28px -12px rgba(11,31,75,.5)}
+.bankcard.tappable:active{transform:scale(.98)}
+.bankcard .editpill{position:absolute;top:14px;right:14px;font-size:11px;font-weight:800;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);padding:4px 10px;border-radius:999px;backdrop-filter:blur(6px)}
+.finavail{margin-bottom:14px}.finavail .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.avtot{text-align:right}.avtot small{display:block;font-size:11px;font-weight:800;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em}.avtot b{font-size:24px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+.avlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin-top:10px}
+.avrow{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:16px;font:inherit;text-align:left;cursor:pointer;color:var(--ink)}
+.avrow .amt{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.balinfo{display:flex;align-items:center;gap:10px;background:#f3f6fc;border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin:-4px 0 12px}
+.balinfo>div{flex:1;min-width:0}.balinfo small{display:block;font-size:11px;color:var(--ink-3);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.balinfo b{font-size:17px;font-variant-numeric:tabular-nums}.balinfo b.pos{color:var(--ink-pos)}.balinfo .arr{color:var(--ink-3);font-weight:800}
+.balinfo>div:last-child{text-align:right}
+.helpbtn .qm{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px;font-weight:900}
+.helpbtn{position:relative}.helpbtn.new::after{content:'';position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 0 rgba(217,164,0,.6);animation:hpulse 1.6s infinite}
+@keyframes hpulse{70%{box-shadow:0 0 0 8px rgba(217,164,0,0)}100%{box-shadow:0 0 0 0 rgba(217,164,0,0)}}
+.help .hlead{font-size:15px;color:var(--ink-2);margin:0 0 14px;line-height:1.45}
+.help h4{margin:18px 0 8px;font-size:15px;color:var(--navy)}
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hi{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--surface)}
+.hi .c{flex:0 0 32px;height:32px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:15px}
+.hi b{display:block;font-size:14px}.hi small{display:block;font-size:12.5px;color:var(--ink-2);line-height:1.35;margin-top:2px}
+.hex{background:#fff8e4;border:1px solid #f3dc9a;border-radius:14px;padding:10px 12px;font-size:13px;margin-top:10px;line-height:1.4}
+.hl{margin:0;padding-left:18px;display:grid;gap:7px;font-size:14px;line-height:1.4;color:var(--ink-2)}.hl b{color:var(--ink)}
+.hl .sem{font-size:11px;padding:2px 8px;margin-right:4px}
+@media (max-width:600px){.hgrid{grid-template-columns:1fr}.avtot b{font-size:20px}}
 .fxdright{display:flex;align-items:center;gap:10px}
 .fxrefresh{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;color:var(--blue,#2456c9);cursor:pointer}
 .fxrefresh svg{width:16px;height:16px}.fxrefresh.busy svg{animation:fxspin .8s linear infinite}.fxrefresh:disabled{opacity:.7}
@@ -716,8 +742,9 @@ body.no-friend .qrow .qa{flex:1 0 64px}
     <div class="sp"></div>
     <span class="sync hidden" id="syncPill">Local</span>
     <button class="chipbtn fxbtn" onclick="openFx()" title="Calculadora de cambio" aria-label="Calculadora de cambio"><svg class="i" style="width:17px;height:17px"><use href="#i-swap"/></svg><span class="hide-sm">Cambio</span></button>
+    <button class="chipbtn helpbtn" id="helpBtn" onclick="openHelp()" title="Ayuda: cómo funciona la app" aria-label="Ayuda"><b class="qm">?</b><span class="hide-sm">Ayuda</span></button>
     <button class="chipbtn" onclick="downloadBackup()" title="Guardar respaldo"><svg class="i" style="width:16px;height:16px"><use href="#i-save"/></svg><span class="hide-sm">Respaldo</span></button>
-    <button class="avatar" id="avatar" onclick="showTab('cfg')" title="Ajustes">Y</button>
+    <button class="avatar" id="avatar" onclick="showTab('cfg')" title="Configuración" aria-label="Configuración">Y</button>
   </div>
 
   <div id="backupBanner" class="note banner">
@@ -754,7 +781,7 @@ body.no-friend .qrow .qa{flex:1 0 64px}
 
   <!-- ============ MOVIMIENTOS ============ -->
   <section id="tab-movs" class="hidden">
-    <div class="pagehead"><div class="eyebrow">Historial</div><h1>Movimientos</h1><p id="movSummary"></p></div>
+    <div class="pagehead"><div class="eyebrow">Todo lo que registraste</div><h1>Movimientos</h1><p id="movSummary"></p></div>
     <div class="card">
       <div class="toolbar">
         <input id="q" placeholder="Buscar cliente, nota, método…" oninput="renderMovs()">
@@ -822,9 +849,10 @@ comisión 30
 
   <!-- ============ FINANZAS ============ -->
   <section id="tab-fin" class="hidden">
-    <div class="anahead"><div class="pagehead"><div class="eyebrow">Análisis</div><h1 id="anaTitle">Mis finanzas</h1><p id="anaSub">Tus gastos, ingresos y presupuestos del mes</p></div>
+    <div class="anahead"><div class="pagehead"><div class="eyebrow">Finanzas</div><h1 id="anaTitle">Mis finanzas</h1><p id="anaSub">Tus gastos, ingresos y presupuestos del mes</p></div>
     <div class="scopeseg anaseg fr-only" id="anaSeg"><button type="button" data-a="fin" class="on">💼 Mis finanzas</button><button type="button" data-a="cambio">🤝 Del amigo</button></div></div>
     <div id="anaFin">
+    <div class="card finavail" id="finAvail"></div>
     <div class="finbar">
       <div class="seg" id="finScope"><button data-s="" class="on">Todo</button><button data-s="empresa">🏢 Empresa</button><button data-s="personal">🏠 Personal</button></div>
       <div class="monthnav"><button onclick="finMonthShift(-1)" aria-label="Mes anterior">‹</button><b id="finMonthLbl"></b><button onclick="finMonthShift(1)" aria-label="Mes siguiente">›</button></div>
@@ -866,7 +894,7 @@ comisión 30
 
   <!-- ============ AJUSTES ============ -->
   <section id="tab-cfg" class="hidden">
-    <div class="pagehead"><div class="eyebrow">Configuración</div><h1>Ajustes</h1></div>
+    <div class="pagehead"><div class="eyebrow">Ajustes de la app</div><h1>Configuración</h1></div>
     <div class="cols rev">
       <div class="col">
       <div style="order:1" class="card">
@@ -923,11 +951,11 @@ comisión 30
 
 <nav class="bottom" id="nav">
   <button data-tab="home" class="on"><svg class="i"><use href="#i-home"/></svg>Inicio</button>
-  <button data-tab="movs"><svg class="i"><use href="#i-list"/></svg>Historial</button>
+  <button data-tab="movs"><svg class="i"><use href="#i-list"/></svg>Movimientos</button>
   <button class="plus" onclick="openMov()" title="Nuevo movimiento"><svg class="i"><use href="#i-plus"/></svg></button>
   <button data-tab="accts"><svg class="i"><use href="#i-bank"/></svg>Cuentas</button>
-  <button data-tab="fin"><svg class="i"><use href="#i-pie"/></svg>Análisis</button>
-  <button data-tab="cfg"><svg class="i"><use href="#i-gear"/></svg>Ajustes</button>
+  <button data-tab="fin"><svg class="i"><use href="#i-pie"/></svg>Finanzas</button>
+  <button data-tab="cfg"><svg class="i"><use href="#i-gear"/></svg>Configuración</button>
 </nav>
 <div class="tip" id="tip"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -957,6 +985,7 @@ comisión 30
     <p class="muted" id="typeHint" style="margin:0 0 12px;font-size:13px;text-align:center"></p>
     <div class="field"><input type="number" id="mAmount" class="amountin" step="0.01" min="0" inputmode="decimal" placeholder="$0.00"></div>
     <div class="curlbl" id="mCurLbl"></div>
+    <div class="balinfo hidden" id="mBalInfo" aria-live="polite"></div>
     <div id="wFin" class="hidden">
       <div class="scopeseg" id="mScope"><button type="button" data-s="empresa">🏢 Empresa</button><button type="button" data-s="personal">🏠 Personal</button></div>
     </div>
@@ -999,6 +1028,43 @@ comisión 30
 </div>
 
 <!-- Modal cuenta -->
+<div class="overlay" id="helpModal" onclick="if(event.target===this)closeModal('helpModal')">
+  <div class="modal"><div class="grab"></div><div class="mhead"><h3>❓ ¿Cómo funciona?</h3><button class="xbtn" type="button" onclick="closeModal('helpModal')" aria-label="Cerrar">×</button></div><div class="mbody help">
+    <p class="hlead">Anota cada vez que entra o sale dinero, y la app te dice cuánto tienes, dónde y de quién es.</p>
+    <h4>➕ ¿Qué anoto?</h4>
+    <div class="hgrid">
+      <div class="hi fr-only"><span class="c" style="background:var(--t-green);color:var(--ink-pos)">↓</span><div><b>Recibí</b><small>Te llegó dinero de un cliente del amigo (ej. un Zelle).</small></div></div>
+      <div class="hi fr-only"><span class="c" style="background:var(--t-red);color:var(--ink-neg)">↑</span><div><b>Entregué</b><small>Le pasaste ese dinero al amigo: USDT, efectivo, Bs o Zelle.</small></div></div>
+      <div class="hi fr-only"><span class="c" style="background:var(--t-gold);color:var(--gold-ink)">%</span><div><b>Comisión</b><small>Tu ganancia por el cambio. Se calcula sola al recibir o entregar.</small></div></div>
+      <div class="hi"><span class="c" style="background:var(--t-pink);color:#a3307f">🛒</span><div><b>Gasto</b><small>Algo que pagaste tú, de la empresa o personal.</small></div></div>
+      <div class="hi"><span class="c" style="background:var(--t-navy);color:var(--navy)">💵</span><div><b>Ingreso</b><small>Dinero tuyo que entró: ventas, servicios, un pago.</small></div></div>
+      <div class="hi"><span class="c" style="background:var(--t-blue);color:#1d4fb8">⇄</span><div><b>Traspaso</b><small>Mover dinero de una cuenta tuya a otra (ej. Banco → Binance). No es gasto ni ingreso.</small></div></div>
+    </div>
+    <div class="hex fr-only"><b>Ejemplo:</b> llega un Zelle de $100 de un cliente → <b>Recibí</b>. Le mandas los USDT al amigo → <b>Entregué</b>.</div>
+    <h4>📱 Las pestañas de abajo</h4>
+    <ul class="hl">
+      <li><b>Inicio:</b> cómo va tu dinero hoy.</li>
+      <li><b>Movimientos:</b> todo lo que anotaste. Toca uno para cambiarlo o borrarlo.</li>
+      <li><b>➕ (botón del medio):</b> anotar algo nuevo.</li>
+      <li><b>Cuentas:</b> tus bancos, Binance, efectivo… Toca una tarjeta para editarla.</li>
+      <li><b>Finanzas:</b> lo que tienes para gastar, y tus gastos e ingresos del mes (empresa o personal).</li>
+      <li><b>Configuración:</b> tu nombre, la tasa, las categorías, la comisión y el modo amigo.</li>
+    </ul>
+    <h4>⬆️ Los botones de arriba</h4>
+    <ul class="hl">
+      <li><b>Cambio:</b> calculadora de tasas (BCV, paralelo, USDT, euro, pesos, soles). Puedes compartir el resultado.</li>
+      <li><b>Respaldo:</b> guarda una copia de todo en un archivo.</li>
+      <li><b>Ayuda:</b> esta guía.</li>
+    </ul>
+    <h4>🎨 Los colores</h4>
+    <ul class="hl">
+      <li><span class="sem g">Verde</span> todo bien, o es tuyo.</li>
+      <li class="fr-only"><span class="sem y">Amarillo</span> dinero del amigo que todavía tienes que entregar.</li>
+      <li><span class="sem r">Rojo</span> negativo, o te pasaste del tope de gasto.</li>
+    </ul>
+    <div class="hex fr-only"><b>“De Amigo”</b> es dinero que tienes tú pero es de él. <b>“Tu dinero”</b> es lo que sí es tuyo.</div>
+  </div><div class="foot"><button class="btn primary" type="button" onclick="closeModal('helpModal')" style="flex:1">¡Entendido!</button></div></div>
+</div>
 <div class="overlay" id="fxModal" onclick="if(event.target===this)closeModal('fxModal')">
   <div class="modal fxm"><div class="grab"></div><div class="mhead"><h3>💱 Calculadora de cambio</h3><button class="xbtn" type="button" onclick="closeModal('fxModal')" aria-label="Cerrar">×</button></div><div class="mbody">
     <div class="fxdate"><label class="fxday">📅 <b id="fxDayLbl">Hoy</b><span class="car">▾</span><input type="date" id="fxDateIn" aria-label="Ver tasas de otro día" onchange="fxSetDate(this.value)"></label><span class="fxdright"><button type="button" class="link hidden" id="fxToday" onclick="fxSetDate('')">Volver a hoy</button><button type="button" class="fxrefresh" id="fxRefresh" onclick="fxRefresh()" aria-label="Actualizar tasas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span>Actualizar</span></button></span></div>
@@ -1259,7 +1325,7 @@ function renderEarn(pm,mm){
     <div class="big pos">${fmt(tot)}</div>
     <div class="mini"><div><small>Este mes</small><b>${fmt(mE)}</b></div><div><small>% promedio</small><b>${avg.toFixed(2)}%</b></div><div><small>Cobros</small><b>${n}</b></div></div>
     ${by.map(x=>`<div class="fr"><span><i class="dot" style="background:${ownerVar(x.o.id)}"></i>Cobrado a ${esc(x.o.name)}</span><b>${fmt(x.v)}</b></div>`).join('')}
-    ${tot===0?'<p class="hint" style="margin-top:10px">Configura el % de comisión de tu amigo en <b>Ajustes</b> y se calculará solo en cada Zelle.</p>':''}`;
+    ${tot===0?'<p class="hint" style="margin-top:10px">Configura el % de comisión de tu amigo en <b>Configuración</b> y se calculará solo en cada Zelle.</p>':''}`;
 }
 function chartEarn(pm){
   const el=$('#chEarn');const g={};pm.forEach(m=>{const e=earningOf(m);if(e>0){const k=m.date.slice(0,7);g[k]=(g[k]||0)+e;}});
@@ -1482,10 +1548,18 @@ function initFee(m){if(m&&(m.type==='entrada'||m.type==='salida')){$('#mFeeOn').
 $('#mFeePct').addEventListener('input',()=>{FEE_MODE='pct';recalcFee();});
 $('#mFee').addEventListener('input',()=>{FEE_MODE='abs';const a=+$('#mAmount').value;$('#mFeePct').value=a?Math.round(+$('#mFee').value/a*10000)/100:'';updFeeRes();});
 $('#mAmount').addEventListener('input',()=>{if(FEE_MODE==='pct')recalcFee();else updFeeRes();});
-$('#mOwner').addEventListener('change',resetFee);
+$('#mOwner').addEventListener('change',resetFee);$('#mOwner').addEventListener('change',checkWarn);
 $('#mFeeOn').addEventListener('change',()=>{if($('#mFeeOn').checked&&!(+$('#mFee').value)){if(!(+$('#mFeePct').value))$('#mFeePct').value=feeDefaults()||'';recalcFee();}else updFeeRes();});
 function curFee(){return(MTYPE==='entrada'||MTYPE==='salida')&&$('#mOwner').value!=='yo'&&$('#mFeeOn').checked?Math.round((+$('#mFee').value||0)*100)/100:0;}
-function checkWarn(){const w=$('#mWarn');w.classList.add('hidden');
+function updBalInfo(){const el=$('#mBalInfo');const t=MTYPE,acc=$('#mAcct').value;if(!el)return;if(t==='comision'||!acc){el.classList.add('hidden');return;}
+  const own=(t==='gasto'||t==='ingreso')?'yo':$('#mOwner').value,cur=acctCur(acc),F=x=>fmtCur(x,cur);let have=balances()[acc]?.[own]||0;
+  if(EDIT){const old=DB.movs.find(m=>m.id===EDIT);if(old)effects(old).forEach(e=>{if(e.acc===acc&&e.owner===own)have-=e.d;});}
+  const a=+$('#mAmount').value||0,fee=curFee(),plus=t==='ingreso'||t==='entrada',after=plus?have+a-(t==='entrada'?fee:0):have-a-(t==='salida'?fee:0);
+  const lbl={gasto:'este gasto',ingreso:'este ingreso',entrada:'recibir esto',salida:'entregar esto',traspaso:'el traspaso'}[t]||'esto';
+  const whose=own==='yo'?'Tienes':'De '+esc(ownerName(own))+' hay';
+  el.innerHTML=`<div><small>${whose} en ${esc(acctName(acc))}</small><b class="${have<-0.005?'neg':''}">${F(have)}</b></div><span class="arr">→</span><div><small>${a?'Después de '+lbl:'Escribe el monto'}</small><b class="${a?(after<-0.005?'neg':plus?'pos':''):'muted'}">${a?F(after):'—'}</b></div>`;
+  el.classList.remove('hidden');}
+function checkWarn(){updBalInfo();const w=$('#mWarn');w.classList.add('hidden');
   if(MTYPE!=='entrada'&&MTYPE!=='ingreso'){const b=balances(),acc=$('#mAcct').value,own=MTYPE==='gasto'?'yo':$('#mOwner').value;let have=b[acc]?.[own]||0;
     if(EDIT){const old=DB.movs.find(m=>m.id===EDIT);effects(old).forEach(e=>{if(e.acc===acc&&e.owner===own)have-=e.d;});}
     const a=(+$('#mAmount').value||0)+(MTYPE==='salida'?curFee():0);if(a>have+0.005){w.textContent=`🔴 Ojo: en ${acctName(acc)} solo hay ${fmtCur(have,acctCur(acc))} de ${own==='yo'?'tu dinero':ownerName(own)}. Puedes guardarlo igual (quedará en negativo = adelanto).`;w.classList.remove('hidden');}}}
@@ -1551,14 +1625,14 @@ function renderAccts(){const b=balances();const ord=viewOwners();
   $('#acctCards').innerHTML=DB.accounts.map(a=>{const cur=a.cur||'USD',F=x=>fmtCur(x,cur);const vals=ord.map(o=>({o,v:b[a.id]?.[o.id]||0}));const tot=vals.reduce((s,x)=>s+x.v,0),pos=vals.filter(x=>x.v>0).reduce((s,x)=>s+x.v,0);
     const n=DB.movs.filter(m=>m.account===a.id||m.toAccount===a.id).length;
     return `<div class="card" style="padding:12px">
-      <div class="bankcard k${a.style||0}"><div class="nm">${esc(a.name)}</div><div class="bk">${esc([a.bank,a.kind].filter(Boolean).join(' · '))}</div>
+      <div class="bankcard k${a.style||0} tappable" role="button" tabindex="0" aria-label="Editar ${esc(a.name)}" onclick="openAcct('${a.id}')" onkeydown="if(event.key==='Enter')openAcct('${a.id}')"><span class="editpill">✏️ Editar</span><div class="nm">${esc(a.name)}</div><div class="bk">${esc([a.bank,a.kind].filter(Boolean).join(' · '))}</div>
         <div class="chipg"></div><div class="num">•••• ${esc(a.last4||'····')}</div><div class="bal">${F(tot)}${cur==='VES'?`<div style="font-size:12px;opacity:.8;text-align:right">${curRate()?'≈ '+fmt(tot/curRate()):'Falta la tasa'}</div>`:''}</div></div>
       <div class="acctbody" style="padding:4px 6px">
         <div class="stack">${pos?vals.filter(x=>x.v>0).map(x=>`<div style="width:${x.v/pos*100}%;background:${ownerVar(x.o.id)}"></div>`).join(''):''}</div>
         ${vals.map(x=>{const st=x.v<-0.005?['r','Negativo']:x.o.id==='yo'?['g','Tuyo']:x.v>0.005?['y','Por entregar']:['g','Al día'];
           return `<div class="row"><span><i class="dot" style="background:${ownerVar(x.o.id)}"></i>${esc(x.o.id==='yo'?'Tuyo':x.o.name)} <span class="sem ${st[0]}" style="font-size:10px;padding:2px 8px">${st[1]}</span></span><b class="${x.v<0?'neg':''}">${F(x.v)}</b></div>`;}).join('')}
         <div class="muted" style="font-size:12px;margin-top:8px">${n} movimiento${n===1?'':'s'}</div>
-        <div class="toolbar" style="margin:10px 0 2px"><button class="btn sm" onclick="openAcct('${a.id}')">Editar</button><button class="btn sm" onclick="ACCT_FILTER='${a.id}';ANA='cambio';showTab('fin')">Ver gráficas</button></div>
+        <div class="toolbar" style="margin:10px 0 2px"><button class="btn sm" onclick="openAcct('${a.id}')">✏️ Editar</button><button class="btn sm" onclick="ACCT_FILTER='${a.id}';ANA='cambio';showTab('fin')">Ver gráficas</button></div>
       </div></div>`;}).join('')||'<div class="empty">No hay cuentas</div>';}
 function openAcct(id){AEDIT=id||null;const a=id?DB.accounts.find(x=>x.id===id):{};$('#acctTitle').textContent=id?'Editar cuenta':'Nueva cuenta';
   $('#aName').value=a.name||'';$('#aBank').value=a.bank||'';$('#aKind').value=a.kind||'Banco';$('#aLast4').value=a.last4||'';$('#aStyle').value=a.style||String(DB.accounts.length%4);
@@ -1734,7 +1808,12 @@ const finEarn=k=>FIN_SCOPE==='personal'?0:DB.movs.filter(m=>m.date.startsWith(k)
 function finTotals(k){const L=finMovs(k);const gas=L.filter(m=>m.type==='gasto').reduce((s,m)=>s+usdOf(m),0),ing=L.filter(m=>m.type==='ingreso').reduce((s,m)=>s+usdOf(m),0),com=finEarn(k);return{L,gas,ing,com,inT:ing+com,bal:ing+com-gas};}
 const semB=p=>p<.8?'g':p<=1?'y':'r';
 const CAT_COLORS=['#2f6fe4','#d99a00','#c2459b','#0e9f6e','#0b1f4b'];
-function renderFin(){
+function renderAvail(){const el=$('#finAvail');if(!el)return;const b=balances(),r=curRate();let tot=0,miss=false;
+  const rows=DB.accounts.map(a=>{const cur=a.cur||'USD',v=b[a.id]?.yo||0;let usd=v;if(cur==='VES'){if(r)usd=v/r;else{usd=0;if(Math.abs(v)>0.005)miss=true;}}tot+=usd;
+    return `<button type="button" class="arow avrow" onclick="openAcct('${a.id}')"><div class="aic k${a.style||0}">${esc((a.name||'?')[0].toUpperCase())}</div><div class="tx"><b>${esc(a.name)} <small class="curtag">${cur==='VES'?'Bs':cur}</small></b><small>${cur==='VES'&&r?'≈ '+fmt(usd):'Tu dinero aquí'}</small></div><b class="amt ${v<-0.005?'neg':''}">${fmtCur(v,cur)}</b></button>`;}).join('');
+  el.innerHTML=`<div class="head"><div><h2>💳 Lo que tienes para gastar</h2><p class="hint">Tu dinero hoy en cada cuenta${FM()?' (sin contar lo del amigo)':''}</p></div><div class="avtot"><small>Total</small><b class="${tot<-0.005?'neg':''}">${fmt(tot)}</b></div></div>
+    <div class="avlist">${rows||'<div class="empty">Agrega una cuenta en <b>Cuentas</b></div>'}</div>${miss?'<p class="hint">Falta la tasa del día para pasar los Bs a dólares.</p>':''}`;}
+function renderFin(){renderAvail();
   const[y,mo]=FIN_MONTH.split('-');$('#finMonthLbl').textContent=MESES_L[+mo-1]+' '+y;
   const T=finTotals(FIN_MONTH),P=finTotals(monthKey(FIN_MONTH,-1));
   const cmp=P.gas>0?Math.round((T.gas-P.gas)/P.gas*100):null;
@@ -1755,7 +1834,7 @@ function renderFin(){
      withB.map((x,i)=>{const p=x.v/x.b,c=semB(p);return `<div class="bud${i>=5&&!BUD_ALL?' hidden':''}"><div class="top"><span>${x.c.emoji||''} ${esc(x.c.name)}</span><span class="sem ${c}" style="font-size:11px">${Math.round(p*100)}%</span></div>
       <div class="track"><i style="width:${Math.min(100,p*100)}%;background:var(--${c==='g'?'in':c==='y'?'gold':'out'})"></i></div>
       <div class="sub"><span>${fmt(x.v)} de ${fmt(x.b)}</span><span class="${p>1?'neg':''}">${p>1?'Te pasaste '+fmt(x.v-x.b):'Quedan '+fmt(x.b-x.v)}</span></div></div>`;}).join('')+(withB.length>5?`<button class="btn sm" style="margin-top:10px;width:100%" onclick="BUD_ALL=!BUD_ALL;renderFin()">${BUD_ALL?'Ver menos':'Ver las '+withB.length+' categorías'}</button>`:'')
-    :`<div class="empty"><div class="eic">🎯</div><b class="t">Sin topes todavía</b><span>Ponle un tope mensual a tus gastos en <b>Ajustes → Categorías</b> y aquí verás el semáforo.</span></div>`);
+    :`<div class="empty"><div class="eic">🎯</div><b class="t">Sin topes todavía</b><span>Ponle un tope mensual a tus gastos en <b>Configuración → Categorías</b> y aquí verás el semáforo.</span></div>`);
   // donut por categoría
   const rows=Object.entries(spent).map(([id,v])=>({c:catOf(id),v})).sort((a,b)=>b.v-a.v);
   let parts=rows.slice(0,5).map((r,i)=>({lbl:(r.c.emoji?r.c.emoji+' ':'')+r.c.name,v:r.v,col:CAT_COLORS[i]}));
@@ -1871,7 +1950,7 @@ document.querySelectorAll('.overlay').forEach(o=>{new MutationObserver(syncLock)
 document.querySelectorAll('.field').forEach(f=>{const l=f.querySelector('label'),i=f.querySelector('input,select,textarea');if(l&&i&&i.id&&!l.htmlFor)l.htmlFor=i.id;});
 Object.entries({fType:'Filtrar por tipo',fOwner:'Filtrar por titular',fAcct:'Filtrar por cuenta'}).forEach(([id,t])=>{const e=document.getElementById(id);if(e&&!e.getAttribute('aria-label'))e.setAttribute('aria-label',t);});
 /* ===== Aviso de versión nueva ===== */
-const BUILD='2026-12-16a',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
+const BUILD='2026-12-17a',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
 async function checkUpdate(){if(Date.now()-UPD_AT<10*60000)return;UPD_AT=Date.now();
   try{const t=await (await fetch(APP_URL+'index.html?t='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);
     if(m&&m[1]!==BUILD&&!$('#updBar')){const b=document.createElement('div');b.id='updBar';b.className='updbar';
@@ -1965,6 +2044,8 @@ async function fxRefresh(){const b=$('#fxRefresh');if(b.disabled)return;b.disabl
   try{RATE_TRY=0;if(LIVE)LIVE._at=0;await autoRate();if(FX.date){if(HIST)HIST._at=0;await loadHist();}renderFx();
     toast(LIVE&&Date.now()-(LIVE._at||0)<60000?'Tasas actualizadas':'No se pudo actualizar',LIVE&&Date.now()-(LIVE._at||0)<60000?'Ya tienes los valores más recientes':'Revisa tu conexión');}
   finally{b.disabled=false;b.classList.remove('busy');}}
+function openHelp(){$('#helpModal').classList.add('open');$('#helpModal .mbody').scrollTop=0;try{localStorage.setItem('mf_help','1');}catch(e){}$('#helpBtn').classList.remove('new');}
+if(!localStorage.getItem('mf_help'))setTimeout(()=>$('#helpBtn')?.classList.add('new'),0);
 function fxSwap(){const f=FX.from;FX.from=FX.to;FX.to=f;$('#fxFrom').value=FX.from;$('#fxTo').value=FX.to;const a=$('#fxA').value,b=$('#fxB').value;$('#fxA').value=b;$('#fxB').value=a;FX.last=FX.last==='a'?'b':'a';
   const sw=$('.fxswap');sw.classList.remove('spin');void sw.offsetWidth;sw.classList.add('spin');fxCalc();}
 function fxCopy(){const A=$('#fxA').value,B=$('#fxB').value;if(!A||!B){toast('Escribe un monto primero');return;}
