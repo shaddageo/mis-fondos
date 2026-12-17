@@ -678,7 +678,10 @@ body.no-friend .qrow .qa{flex:1 0 64px}
 .bankcard .editpill{position:absolute;top:14px;right:14px;font-size:11px;font-weight:800;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);padding:4px 10px;border-radius:999px;backdrop-filter:blur(6px)}
 .finavail{margin-bottom:14px}.finavail .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .avtot{text-align:right}.avtot small{display:block;font-size:11px;font-weight:800;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em}.avtot b{font-size:24px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
-.avlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin-top:10px}
+.avlist{display:flex;gap:10px;margin:10px -4px 0;padding:2px 4px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;cursor:grab}
+.avlist::-webkit-scrollbar{display:none}.avlist.dragging{scroll-snap-type:none;cursor:grabbing;user-select:none}
+.avlist .avrow{flex:0 0 270px;scroll-snap-align:start}
+@media (max-width:600px){.avlist .avrow{flex:0 0 calc((100% - 10px)/1.2)}}
 .avrow{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:16px;font:inherit;text-align:left;cursor:pointer;color:var(--ink)}
 .avrow .amt{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
 .balinfo{display:flex;align-items:center;gap:10px;background:#f3f6fc;border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin:-4px 0 12px}
@@ -1812,8 +1815,15 @@ const CAT_COLORS=['#2f6fe4','#d99a00','#c2459b','#0e9f6e','#0b1f4b'];
 function renderAvail(){const el=$('#finAvail');if(!el)return;const b=balances(),r=curRate();let tot=0,miss=false;
   const rows=DB.accounts.map(a=>{const cur=a.cur||'USD',v=b[a.id]?.yo||0;let usd=v;if(cur==='VES'){if(r)usd=v/r;else{usd=0;if(Math.abs(v)>0.005)miss=true;}}tot+=usd;
     return `<button type="button" class="arow avrow" onclick="openAcct('${a.id}')"><div class="aic k${a.style||0}">${esc((a.name||'?')[0].toUpperCase())}</div><div class="tx"><b>${esc(a.name)} <small class="curtag">${cur==='VES'?'Bs':cur}</small></b><small>${cur==='VES'&&r?'≈ '+fmt(usd):'Tu dinero aquí'}</small></div><b class="amt ${v<-0.005?'neg':''}">${fmtCur(v,cur)}</b></button>`;}).join('');
-  el.innerHTML=`<div class="head"><div><h2>💳 Lo que tienes para gastar</h2><p class="hint">Tu dinero hoy en cada cuenta${FM()?' (sin contar lo del amigo)':''}</p></div><div class="avtot"><small>Total</small><b class="${tot<-0.005?'neg':''}">${fmt(tot)}</b></div></div>
-    <div class="avlist">${rows||'<div class="empty">Agrega una cuenta en <b>Cuentas</b></div>'}</div>${miss?'<p class="hint">Falta la tasa del día para pasar los Bs a dólares.</p>':''}`;}
+  el.innerHTML=`<div class="head"><div><h2>💳 Lo que tienes para gastar</h2><p class="hint">Tu dinero hoy en cada cuenta</p></div><div class="avtot"><small>Total</small><b class="${tot<-0.005?'neg':''}">${fmt(tot)}</b></div></div>
+    <div class="avlist hscroll" onscroll="edgeFade(this)">${rows||'<div class="empty">Agrega una cuenta en <b>Cuentas</b></div>'}</div>${miss?'<p class="hint">Falta la tasa del día para pasar los Bs a dólares.</p>':''}`;
+  const l=el.querySelector('.avlist');if(l)setTimeout(()=>edgeFade(l),30);}
+function hdrag(box,sel){let el=null,x0=0,s0=0,down=false,moved=false;
+  box.addEventListener('mousedown',e=>{const t=e.target.closest(sel);if(!t||e.button||t.scrollWidth<=t.clientWidth)return;el=t;down=true;moved=false;x0=e.clientX;s0=el.scrollLeft;});
+  addEventListener('mousemove',e=>{if(!down)return;const dx=e.clientX-x0;if(!moved&&Math.abs(dx)>6){moved=true;el.classList.add('dragging');}if(moved){el.scrollLeft=s0-dx;e.preventDefault();}});
+  addEventListener('mouseup',()=>{if(!down)return;down=false;if(el){el.classList.remove('dragging');const v=el;setTimeout(()=>edgeFade(v),50);}});
+  box.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false;}},true);}
+hdrag($('#finAvail'),'.avlist');
 function fitFinList(){const l=$('#finList');if(!l)return;l.style.maxHeight='';if(innerWidth<901||TAB!=='fin')return;const c=document.querySelectorAll('.eqcols>.col');if(c.length<2)return;
   const lb=c[0].lastElementChild.getBoundingClientRect().bottom,rb=c[1].lastElementChild.getBoundingClientRect().bottom;
   if(rb>lb+1)l.style.maxHeight=Math.max(220,l.getBoundingClientRect().height-(rb-lb))+'px';}
@@ -1955,7 +1965,7 @@ document.querySelectorAll('.overlay').forEach(o=>{new MutationObserver(syncLock)
 document.querySelectorAll('.field').forEach(f=>{const l=f.querySelector('label'),i=f.querySelector('input,select,textarea');if(l&&i&&i.id&&!l.htmlFor)l.htmlFor=i.id;});
 Object.entries({fType:'Filtrar por tipo',fOwner:'Filtrar por titular',fAcct:'Filtrar por cuenta'}).forEach(([id,t])=>{const e=document.getElementById(id);if(e&&!e.getAttribute('aria-label'))e.setAttribute('aria-label',t);});
 /* ===== Aviso de versión nueva ===== */
-const BUILD='2026-12-17c',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
+const BUILD='2026-12-17d',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
 async function checkUpdate(){if(Date.now()-UPD_AT<10*60000)return;UPD_AT=Date.now();
   try{const t=await (await fetch(APP_URL+'index.html?t='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);
     if(m&&m[1]!==BUILD&&!$('#updBar')){const b=document.createElement('div');b.id='updBar';b.className='updbar';
@@ -2043,7 +2053,7 @@ function fxCalc(){FX.from=$('#fxFrom').value;FX.to=$('#fxTo').value;const has=c=
   else $('#fxCompare').innerHTML='';
   const canUse=bs&&!eur&&fxBs()>0;$('#fxUse').classList.toggle('hidden',!canUse);$('#fxUse').textContent=FX.date?'Guardar como tasa del '+fxDayLbl(FX.date):'Usar como tasa de hoy';
   const at=LIVE?._at;$('#fxStatus').innerHTML=FX.date?`📅 BCV, paralelo y euro: historial oficial de DolarApi. USDT, peso y sol: solo de los días en que abriste la app.`
-    :!at?'⚠️ Sin tasas todavía. Revisa tu conexión.':(navigator.onLine===false||Date.now()-at>6*3600000)?`⚠️ Sin conexión · usando las tasas guardadas ${fxAgo(new Date(at).toISOString())}`:`🟢 Tasas actualizadas ${fxAgo(new Date(at).toISOString())} · <button type="button" class="link" onclick="RATE_TRY=0;autoRate()">Actualizar</button>`;
+    :!at?'⚠️ Sin tasas todavía. Revisa tu conexión.':(navigator.onLine===false||Date.now()-at>6*3600000)?`⚠️ Sin conexión · usando las tasas guardadas ${fxAgo(new Date(at).toISOString())}`:`🟢 Tasas actualizadas ${fxAgo(new Date(at).toISOString())}`;
   fxMark();fxSave();}
 async function fxRefresh(){const b=$('#fxRefresh');if(b.disabled)return;b.disabled=true;b.classList.add('busy');
   try{RATE_TRY=0;if(LIVE)LIVE._at=0;await autoRate();if(FX.date){if(HIST)HIST._at=0;await loadHist();}renderFx();
