@@ -891,7 +891,7 @@ comisión 30
       </div>
     </div>
   </div>
-    <div id="anaCambio" class="hidden"><div class="grid3">
+    <div id="anaCambio" class="hidden"><div class="card finavail" id="frAvail"></div><div class="grid3">
       <div class="span3 filters">
         <div class="seg" id="rangeSeg">
           <button data-r="month">Este mes</button><button data-r="30">30 días</button><button data-r="90">90 días</button><button data-r="year">Año</button><button data-r="all" class="on">Todo</button>
@@ -1321,7 +1321,7 @@ function renderHome(){
       <div class="am"><b class="${tot<0?'neg':''}">${fmtCur(tot,cur)}</b>${isFxCur(cur)?`<small>${toUSD(tot,cur,todayISO())||!tot?'≈ '+fmt(toUSD(tot,cur,todayISO())):'sin tasa'}</small>`:''}</div></div>`;}).join('')||'<div class="empty">Agrega tu primera cuenta en <b>Cuentas</b>.</div>';
   $('#recent').innerHTML=sortedMovs().reverse().slice(0,6).map(movItem).join('')||'<div class="empty"><div class="eic">✨</div><b class="t">Empieza aquí</b><span>Toca el botón <b>+</b> dorado para anotar tu primer movimiento.</span></div>';
 }
-function renderCambio(){
+function renderCambio(){renderAvail(true);
   const seg=$('#acctSeg');if(ACCT_FILTER&&!DB.accounts.find(a=>a.id===ACCT_FILTER))ACCT_FILTER='';
   seg.innerHTML=`<button data-a="" class="${ACCT_FILTER===''?'on':''}">Todas</button>`+DB.accounts.map(a=>`<button data-a="${a.id}" class="${ACCT_FILTER===a.id?'on':''}">${esc(a.name)}</button>`).join('');
   seg.querySelectorAll('button').forEach(b=>b.onclick=()=>{ACCT_FILTER=b.dataset.a;renderCambio();});
@@ -1854,18 +1854,19 @@ const finEarn=k=>FIN_SCOPE==='personal'?0:DB.movs.filter(m=>m.date.startsWith(k)
 function finTotals(k){const L=finMovs(k);const gas=L.filter(m=>m.type==='gasto').reduce((s,m)=>s+usdOf(m),0),ing=L.filter(m=>m.type==='ingreso').reduce((s,m)=>s+usdOf(m),0),com=finEarn(k);return{L,gas,ing,com,inT:ing+com,bal:ing+com-gas};}
 const semB=p=>p<.8?'g':p<=1?'y':'r';
 const CAT_COLORS=['#2f6fe4','#d99a00','#c2459b','#0e9f6e','#0b1f4b'];
-function renderAvail(){const el=$('#finAvail');if(!el)return;const b=balances(),r=curRate();let tot=0,miss=false;
-  const rows=DB.accounts.map(a=>{const cur=a.cur||'USD',v=b[a.id]?.yo||0;const usd=toUSD(v,cur,todayISO());if(isFxCur(cur)&&!usd&&Math.abs(v)>0.005)miss=true;tot+=usd;
-    return `<button type="button" class="arow avrow" onclick="openAcct('${a.id}')"><div class="aic k${a.style||0}">${esc((a.name||'?')[0].toUpperCase())}</div><div class="tx"><b>${esc(a.name)} <small class="curtag">${CUR_SYM[cur]||cur}</small></b><small>${isFxCur(cur)&&usd?'≈ '+fmt(usd):'Tu dinero aquí'}</small></div><b class="amt ${v<-0.005?'neg':''}">${fmtCur(v,cur)}</b></button>`;}).join('');
-  el.innerHTML=`<div class="head"><div><h2>💳 Lo que tienes para gastar</h2><p class="hint">Tu dinero hoy en cada cuenta</p></div><div class="avtot"><small>Total</small><b class="${tot<-0.005?'neg':''}">${fmt(tot)}</b></div></div>
-    <div class="avlist hscroll" onscroll="edgeFade(this)">${rows||'<div class="empty">Agrega una cuenta en <b>Cuentas</b></div>'}</div>${miss?'<p class="hint">Falta alguna tasa del día para pasar todo a dólares.</p>':''}`;
+function renderAvail(fr){const el=$(fr?'#frAvail':'#finAvail');if(!el)return;const b=balances(),r=curRate();let tot=0,miss=false;
+  const fo=DB.owners.filter(o=>o.id!=='yo'),own=a=>fr?fo.reduce((s,o)=>s+(b[a.id]?.[o.id]||0),0):(b[a.id]?.yo||0),fname=fo.map(o=>o.name).join(' y ')||'tu amigo';
+  const rows=DB.accounts.filter(a=>!fr||Math.abs(own(a))>0.005).map(a=>{const cur=a.cur||'USD',v=own(a);const usd=toUSD(v,cur,todayISO());if(isFxCur(cur)&&!usd&&Math.abs(v)>0.005)miss=true;tot+=usd;
+    return `<button type="button" class="arow avrow" onclick="openAcct('${a.id}')"><div class="aic k${a.style||0}">${esc((a.name||'?')[0].toUpperCase())}</div><div class="tx"><b>${esc(a.name)} <small class="curtag">${CUR_SYM[cur]||cur}</small></b><small>${isFxCur(cur)&&usd?'≈ '+fmt(usd):(fr?'Suyo aquí':'Tu dinero aquí')}</small></div><b class="amt ${v<-0.005?'neg':''}">${fmtCur(v,cur)}</b></button>`;}).join('');
+  el.innerHTML=`<div class="head"><div><h2>${fr?'🤝 Lo que es de '+esc(fname):'💳 Lo que tienes para gastar'}</h2><p class="hint">${fr?'Su dinero hoy en cada cuenta · lo tienes tú, hay que entregarlo':'Tu dinero hoy en cada cuenta'}</p></div><div class="avtot"><small>Total</small><b class="${tot<-0.005?'neg':''}">${fmt(tot)}</b></div></div>
+    <div class="avlist hscroll" onscroll="edgeFade(this)">${rows||(fr?'<div class="empty">✅ Estás al día: no tienes dinero suyo</div>':'<div class="empty">Agrega una cuenta en <b>Cuentas</b></div>')}</div>${miss?'<p class="hint">Falta alguna tasa del día para pasar todo a dólares.</p>':''}`;
   const l=el.querySelector('.avlist');if(l)setTimeout(()=>edgeFade(l),30);}
 function hdrag(box,sel){let el=null,x0=0,s0=0,down=false,moved=false;
   box.addEventListener('mousedown',e=>{const t=e.target.closest(sel);if(!t||e.button||t.scrollWidth<=t.clientWidth)return;el=t;down=true;moved=false;x0=e.clientX;s0=el.scrollLeft;});
   addEventListener('mousemove',e=>{if(!down)return;const dx=e.clientX-x0;if(!moved&&Math.abs(dx)>6){moved=true;el.classList.add('dragging');}if(moved){el.scrollLeft=s0-dx;e.preventDefault();}});
   addEventListener('mouseup',()=>{if(!down)return;down=false;if(el){el.classList.remove('dragging');const v=el;setTimeout(()=>edgeFade(v),50);}});
   box.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false;}},true);}
-hdrag($('#finAvail'),'.avlist');
+hdrag($('#finAvail'),'.avlist');hdrag($('#frAvail'),'.avlist');
 function fitFinList(){const l=$('#finList');if(!l)return;l.style.maxHeight='';if(innerWidth<901||TAB!=='fin')return;const c=document.querySelectorAll('.eqcols>.col');if(c.length<2)return;
   const lb=c[0].lastElementChild.getBoundingClientRect().bottom,rb=c[1].lastElementChild.getBoundingClientRect().bottom;
   if(rb>lb+1)l.style.maxHeight=Math.max(220,l.getBoundingClientRect().height-(rb-lb))+'px';}
@@ -2007,7 +2008,7 @@ document.querySelectorAll('.overlay').forEach(o=>{new MutationObserver(syncLock)
 document.querySelectorAll('.field').forEach(f=>{const l=f.querySelector('label'),i=f.querySelector('input,select,textarea');if(l&&i&&i.id&&!l.htmlFor)l.htmlFor=i.id;});
 Object.entries({fType:'Filtrar por tipo',fOwner:'Filtrar por titular',fAcct:'Filtrar por cuenta'}).forEach(([id,t])=>{const e=document.getElementById(id);if(e&&!e.getAttribute('aria-label'))e.setAttribute('aria-label',t);});
 /* ===== Aviso de versión nueva ===== */
-const BUILD='2026-12-19c',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
+const BUILD='2026-12-19d',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
 async function checkUpdate(){if(Date.now()-UPD_AT<10*60000)return;UPD_AT=Date.now();
   try{const t=await (await fetch(APP_URL+'index.html?t='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);
     if(m&&m[1]!==BUILD&&!$('#updBar')){const b=document.createElement('div');b.id='updBar';b.className='updbar';
