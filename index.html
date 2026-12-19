@@ -1027,6 +1027,7 @@ comisión 30
       <div class="field" id="wBsEq"><label>Equivale a</label><input id="mBs" disabled></div>
       <div class="field hidden" id="wToAmt"><label id="mToAmtLbl">Llega a destino</label><input type="number" id="mToAmt" step="0.01" inputmode="decimal"></div>
     </div>
+    <div class="field hidden" id="wBsFrom"><label>¿De dónde salieron los Bs?</label><select id="mBsFrom" onchange="this.dataset.v=this.value;updBs()"></select><small class="hint" id="mBsFromHint"></small></div>
     <div class="field"><label>Nota</label><input id="mNote" placeholder="Opcional"></div>
     <div id="mWarn" class="note hidden"></div>
     </div><div class="foot">
@@ -1058,11 +1059,11 @@ comisión 30
     <h4>➕ ¿Qué anoto?</h4>
     <div class="hgrid">
       <div class="hi fr-only"><span class="c" style="background:var(--t-green);color:var(--ink-pos)">↓</span><div><b>Recibí</b><small>Te llegó dinero de un cliente del amigo (ej. un Zelle).</small></div></div>
-      <div class="hi fr-only"><span class="c" style="background:var(--t-red);color:var(--ink-neg)">↑</span><div><b>Entregué</b><small>Le pasaste ese dinero al amigo: USDT, efectivo, Bs o Zelle.</small></div></div>
+      <div class="hi fr-only"><span class="c" style="background:var(--t-red);color:var(--ink-neg)">↑</span><div><b>Entregué</b><small>Le pasaste ese dinero al amigo: USDT, efectivo, Bs o Zelle. Si te pidió sus dólares en <b>bolívares</b>, elige la forma “Bolívares” y de qué cuenta salieron los Bs: sus dólares pasan a ser tuyos.</small></div></div>
       <div class="hi fr-only"><span class="c" style="background:var(--t-gold);color:var(--gold-ink)">%</span><div><b>Comisión</b><small>Tu ganancia por el cambio. Se calcula sola al recibir o entregar.</small></div></div>
       <div class="hi"><span class="c" style="background:var(--t-pink);color:#a3307f">🛒</span><div><b>Gasto</b><small>Algo que pagaste tú, de la empresa o personal.</small></div></div>
       <div class="hi"><span class="c" style="background:var(--t-navy);color:var(--navy)">💵</span><div><b>Ingreso</b><small>Dinero tuyo que entró: ventas, servicios, un pago.</small></div></div>
-      <div class="hi"><span class="c" style="background:var(--t-blue);color:#1d4fb8">⇄</span><div><b>Traspaso</b><small>Mover dinero de una cuenta tuya a otra (ej. Banco → Binance). No es gasto ni ingreso.</small></div></div>
+      <div class="hi"><span class="c" style="background:var(--t-blue);color:#1d4fb8">⇄</span><div><b>Traspaso</b><small>Mover tu dinero de una cuenta a otra, aunque cambie la moneda. Ej.: vendiste tus USDT y te llegó por Zelle → Traspaso de Binance a tu banco. No es gasto ni ingreso.</small></div></div>
     </div>
     <div class="hex fr-only"><b>Ejemplo:</b> llega un Zelle de $100 de un cliente → <b>Recibí</b>. Le mandas los USDT al amigo → <b>Entregué</b>.</div>
     <h4>📱 Las pestañas de abajo</h4>
@@ -1228,7 +1229,8 @@ function effects(m){
   const a=+m.amount||0;
   switch(m.type){
     case 'entrada':return withFee(m,[{acc:m.account,owner:m.owner,d:a}]);
-    case 'salida':return withFee(m,[{acc:m.account,owner:m.owner,d:-a}]);
+    case 'salida':if(m.bsAcct){const r=[{acc:m.account,owner:m.owner,d:-a},{acc:m.account,owner:'yo',d:a}];if(m.bsAcct!=='none')r.push({acc:m.bsAcct,owner:'yo',d:-(Math.round(a*(+m.rate||0)*100)/100)});return withFee(m,r);}
+      return withFee(m,[{acc:m.account,owner:m.owner,d:-a}]);
     case 'comision':return[{acc:m.account,owner:m.owner,d:-a},{acc:m.account,owner:m.toOwner,d:a}];
     case 'traspaso':return[{acc:m.account,owner:m.owner,d:-a},{acc:m.toAccount,owner:m.owner,d:m.toAmount!=null?+m.toAmount:a}];
     case 'gasto':return[{acc:m.account,owner:'yo',d:-a}];
@@ -1518,7 +1520,7 @@ function movItem(m){const s=semOf(m);const cur=acctCur(m.account);
      <div class="tx"><b>${esc(title)}</b><small>${sub}</small></div>
      <div class="am"><span class="${g?'neg':'pos'}">${g?'−':'+'}${fmtCur(+m.amount,cur)}</span><small><span class="sem ${s.c}" style="padding:1px 7px;font-size:10px">${esc(s.lbl)}</span></small></div></div>`;}
   const title=m.type==='traspaso'?`${acctName(m.account)} → ${acctName(m.toAccount)}`:m.type==='comision'?`Comisión de ${ownerName(m.owner)}`:(m.party||(m.type==='entrada'?'Entrada':'Salida'));
-  const bs=m.type==='salida'&&m.method==='Bolívares'&&m.rate?`Bs ${(m.amount*m.rate).toLocaleString('es-VE',{maximumFractionDigits:2})}`:'';
+  const bs=m.type==='salida'&&m.method==='Bolívares'&&m.rate?`Bs ${(m.amount*m.rate).toLocaleString('es-VE',{maximumFractionDigits:2})}`+(m.bsAcct&&m.bsAcct!=='none'?' de '+acctName(m.bsAcct):''):'';
   const tr=m.type==='traspaso'&&m.toAmount!=null&&acctCur(m.toAccount)!==cur?'llega '+fmtCur(+m.toAmount,acctCur(m.toAccount)):'';
   const sub=[fDate(m.date),m.method,m.type!=='traspaso'?acctName(m.account):'',bs,tr,isFxCur(cur)&&usdOf(m)?'≈ '+fmt(usdOf(m)):'',+m.fee>0?'💰 comisión '+fmtCur(+m.fee,cur):'',m.note&&m.note!==m.party?m.note:''].filter(Boolean).map(esc).join(' · ');
   const sign=m.type==='entrada'?'+':m.type==='salida'?'−':'';const cls=m.type==='entrada'?'pos':m.type==='salida'?'neg':'';
@@ -1531,7 +1533,7 @@ function renderMovs(){
   fillSelect($('#fOwner'),DB.owners.map(o=>({v:o.id,l:o.id==='yo'?'Tuyo':o.name})),fo,'Todos los titulares');
   fillSelect($('#fAcct'),DB.accounts.map(a=>({v:a.id,l:a.name})),fa,'Todas las cuentas');
   const q=$('#q').value.toLowerCase().trim(),ft=$('#fType').value;
-  const list=sortedMovs().reverse().filter(m=>(!ft||m.type===ft)&&(!fo||m.owner===fo||m.toOwner===fo)&&(!fa||m.account===fa||m.toAccount===fa)&&
+  const list=sortedMovs().reverse().filter(m=>(!ft||m.type===ft)&&(!fo||m.owner===fo||m.toOwner===fo)&&(!fa||m.account===fa||m.toAccount===fa||m.bsAcct===fa)&&
     (!q||[m.party,m.note,m.method,acctName(m.account),ownerName(m.owner),TYPE_LBL[m.type],m.cat?catOf(m.cat).name:'',m.scope||'',String(m.amount)].join(' ').toLowerCase().includes(q)));
   const i=list.filter(m=>m.type==='entrada'||m.type==='ingreso').reduce((s,m)=>s+usdOf(m),0),o=list.filter(m=>m.type==='salida'||m.type==='gasto').reduce((s,m)=>s+usdOf(m),0);
   $('#movSummary').innerHTML=`${list.length} movimientos · <span class="pos">▲ ${fmt(i)}</span> · <span class="neg">▼ ${fmt(o)}</span>`;
@@ -1543,7 +1545,7 @@ function renderMovs(){
 /* ================= Modal movimiento ================= */
 let EDIT=null,MTYPE='entrada';
 document.querySelectorAll('#typeSeg button').forEach(b=>b.onclick=()=>{setType(b.dataset.t);resetFee();});
-const HINTS={gasto:'Algo que pagaste tú: de la empresa o personal',ingreso:'Dinero tuyo que entró: ventas, servicios, retiros…',entrada:'Dinero que te llegó (ej. Zelle de un cliente)',salida:'Dinero que entregaste: USDT, efectivo, Bs, Zelle a otra persona…',comision:'Parte del dinero del amigo que pasa a ser tuyo',traspaso:'Mover dinero entre tus cuentas (ej. Banco → Binance)'};
+const HINTS={gasto:'Algo que pagaste tú: de la empresa o personal',ingreso:'Dinero tuyo que entró: ventas, servicios, retiros…',entrada:'Dinero que te llegó (ej. Zelle de un cliente)',salida:'Dinero que entregaste: USDT, efectivo, Bs, Zelle a otra persona…',comision:'Parte del dinero del amigo que pasa a ser tuyo',traspaso:'Mover tu dinero entre tus cuentas, aunque sea otra moneda (ej. vendiste USDT y te llegó por Zelle)'};
 let FSCOPE='empresa',TOAMT_MANUAL=false;
 document.querySelectorAll('#mScope button').forEach(b=>b.onclick=()=>{FSCOPE=b.dataset.s;fillCats();});
 function fillCats(keep){document.querySelectorAll('#mScope button').forEach(b=>b.classList.toggle('on',b.dataset.s===FSCOPE));
@@ -1566,6 +1568,10 @@ function updBs(){const cur=acctCur($('#mAcct').value),tcur=acctCur($('#mToAcct')
   const needRate=bsOut||ves;
   $('#wBs').classList.toggle('hidden',!(needRate||tr));$('#wRateF').classList.toggle('hidden',!needRate);
   $('#wToAmt').classList.toggle('hidden',!tr);$('#wBsEq').classList.toggle('hidden',tr||!needRate);
+  $('#wBsFrom').classList.toggle('hidden',!bsOut);if(bsOut){const bf=$('#mBsFrom');const ves=DB.accounts.filter(x=>(x.cur||'USD')==='VES');
+    fillSelect(bf,[...ves.map(x=>({v:x.id,l:'De mi cuenta '+x.name})),{v:'none',l:'De Bs que no anoto en la app'},{v:'',l:'Los dólares salieron de esta cuenta'}]);
+    let want=bf.dataset.v;if(want==='auto'||want==null||![...bf.options].some(o=>o.value===want))want=ves[0]?.id||'none';bf.value=want;
+    $('#mBsFromHint').textContent=bf.value===''?'Los dólares se van de '+acctName($('#mAcct').value)+'.':'Los dólares se quedan en '+acctName($('#mAcct').value)+' y pasan a ser tuyos'+(bf.value!=='none'?'; los Bs se restan de '+acctName(bf.value)+'.':'.');}
   if(needRate&&!$('#mRate').value){const r=rateOn($('#mDate').value||todayISO());if(r)$('#mRate').value=r;}
   const a=mAmt(),r=+$('#mRate').value;
   if(bsOut)$('#mBs').value=a&&r?fmtCur(a*r,'VES'):'';else if(cur==='VES')$('#mBs').value=a&&r?'≈ '+fmt(a/r):'';
@@ -1616,7 +1622,7 @@ function openMov(id,type,scope){EDIT=id||null;const m=id?DB.movs.find(x=>x.id===
   $('#mOwner').value=m?m.owner:(type==='comision'?(friends()[0]||DB.owners[0]).id:DB.defaultOwner);
   $('#mToOwner').value=m?.toOwner||(DB.owners.find(o=>o.id==='yo')||DB.owners[0]).id;
   if(!FM()&&!m)$('#mOwner').value='yo';
-  if(m?.method)$('#mMethod').value=m.method;$('#mParty').value=m?.party||'';$('#mRate').value=m?.rate||'';$('#mNote').value=m?.note||'';
+  if(m?.method)$('#mMethod').value=m.method;$('#mParty').value=m?.party||'';$('#mRate').value=m?.rate||'';$('#mBsFrom').dataset.v=m?(m.bsAcct||''):'auto';$('#mNote').value=m?.note||'';
   FSCOPE=m?.scope||scope||(type==='gasto'||type==='ingreso'?(FIN_SCOPE||'empresa'):'empresa');if(MTYPE==='gasto'||MTYPE==='ingreso')fillCats(m?.cat);$('#mFinParty').value=(m&&(m.type==='gasto'||m.type==='ingreso'))?m.party||'':'';
   TOAMT_MANUAL=!!(m&&m.toAmount!=null);$('#mToAmt').value=m?.toAmount??'';
   updBs();initFee(m);$('#movModal').classList.add('open');if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>$('#mAmount').focus(),60);}
@@ -1647,13 +1653,13 @@ function mAmt(){const v=parseAmt($('#mAmount').value,acctCur($('#mAcct').value))
 function saveMov(){const amount=Math.round(mAmt()*100)/100;if(!(amount>0)){alert('Escribe un monto mayor a 0');return;}
   const m={id:EDIT||uid(),created:EDIT?(DB.movs.find(x=>x.id===EDIT).created):Date.now(),type:MTYPE,date:$('#mDate').value||todayISO(),amount,account:$('#mAcct').value,owner:$('#mOwner').value,note:$('#mNote').value.trim()};
   const cur=acctCur(m.account),rt=parseFloat($('#mRate').value)||null;
-  if(MTYPE==='traspaso'){m.toAccount=$('#mToAcct').value;if(m.toAccount===m.account){alert('La cuenta destino debe ser distinta');return;}
+  if(MTYPE==='traspaso'){m.toAccount=$('#mToAcct').value;if(m.toAccount===m.account){alert('La cuenta destino debe ser distinta.\n\nSi el amigo te pidió sus dólares en bolívares, usa “Entregué” → forma “Bolívares”: sus dólares pasan a ser tuyos y los Bs salen de tu cuenta en Bs.');return;}
     const tcur=acctCur(m.toAccount);if(cur==='VES'||tcur==='VES'){if(!rt){alert('Escribe la tasa del día');return;}m.rate=rt;}
     if(tcur!==cur){const ta=Math.round(parseFloat($('#mToAmt').value)*100)/100;if(!(ta>0)){alert('Escribe cuánto llega a la cuenta destino');return;}m.toAmount=ta;}}
   if(MTYPE==='gasto'||MTYPE==='ingreso'){m.owner='yo';m.scope=FSCOPE;m.cat=$('#mCat').value;m.party=$('#mFinParty').value.trim();}
   if(cur==='VES'&&MTYPE!=='traspaso'){if(!rt){alert('Escribe la tasa del día (Bs por $)');return;}m.rate=rt;}
   if(MTYPE==='comision'){m.toOwner=$('#mToOwner').value;if(m.toOwner===m.owner){alert('Elige titulares distintos');return;}}
-  if(MTYPE==='entrada'||MTYPE==='salida'){m.method=$('#mMethod').value;m.party=$('#mParty').value.trim();if(m.method==='Bolívares'&&MTYPE==='salida'&&cur!=='VES')m.rate=rt;const f=curFee();if(f>0){m.fee=f;m.feePct=+$('#mFeePct').value||null;}}
+  if(MTYPE==='entrada'||MTYPE==='salida'){m.method=$('#mMethod').value;m.party=$('#mParty').value.trim();if(m.method==='Bolívares'&&MTYPE==='salida'&&cur!=='VES'){m.rate=rt;const bf=$('#mBsFrom').value;if(bf){if(!rt){alert('Escribe la tasa del día (Bs por $)');return;}m.bsAcct=bf;}}const f=curFee();if(f>0){m.fee=f;m.feePct=+$('#mFeePct').value||null;}}
   const wasEdit=!!EDIT;if(EDIT)DB.movs[DB.movs.findIndex(x=>x.id===EDIT)]=m;else DB.movs.push(m);closeModal('movModal');save();toastFor(m,wasEdit);}
 function toastFor(m,ed){const A=fmtCur(+m.amount,acctCur(m.account));
   const L={entrada:'Entrada guardada',salida:'Entrega guardada',comision:'Comisión guardada',traspaso:'Traspaso guardado',gasto:'Gasto guardado',ingreso:'Ingreso guardado'}[m.type]||'Guardado';
@@ -1679,7 +1685,7 @@ function renderAccts(){const b=balances();const ord=viewOwners();
       </div></div>`;}).join('')||'<div class="empty">No hay cuentas</div>';}
 function openAcct(id){AEDIT=id||null;const a=id?DB.accounts.find(x=>x.id===id):{};$('#acctTitle').textContent=id?'Editar cuenta':'Nueva cuenta';
   $('#aName').value=a.name||'';$('#aBank').value=a.bank||'';$('#aKind').value=a.kind||'Banco';$('#aLast4').value=a.last4||'';$('#aStyle').value=a.style||String(DB.accounts.length%4);
-  const used=id&&DB.movs.some(m=>m.account===id||m.toAccount===id);$('#aCur').value=a.cur||'USD';$('#aCur').disabled=!!used;
+  const used=id&&DB.movs.some(m=>m.account===id||m.toAccount===id||m.bsAcct===id);$('#aCur').value=a.cur||'USD';$('#aCur').disabled=!!used;
   renderBalBox(id);$('#aCurHint').textContent=used?'No se puede cambiar porque la cuenta ya tiene movimientos.':'Los montos de esta cuenta se anotan en esta moneda.';$('#aDel').classList.toggle('hidden',!id);
   $('#acctModal').classList.add('open');if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>$('#aName').focus(),60);}
 function saveAcct(){const name=$('#aName').value.trim();if(!name){alert('Ponle un nombre');return;}
@@ -1694,7 +1700,7 @@ function renderBalBox(id){const cur=$('#aCur').value,b=id?(balances()[id]||{}):{
 function ajusteClick(id){const m=DB.movs.find(x=>x.id===id);if(!m)return;
   if(confirm(`Ajuste de saldo de ${fmtCur(+m.amount,acctCur(m.account))} en ${acctName(m.account)}.\n\n¿Quieres eliminarlo? (El saldo volverá a como estaba antes del ajuste.)`)){DB.movs=DB.movs.filter(x=>x.id!==id);save();toast('Ajuste eliminado');}}
 $('#aCur').addEventListener('change',()=>{const vals=[...document.querySelectorAll('#aBalBox input')].map(i=>i.value);renderBalBox(AEDIT);document.querySelectorAll('#aBalBox input').forEach((i,k)=>i.value=vals[k]??'');});
-function delAcct(){const n=DB.movs.filter(m=>m.account===AEDIT||m.toAccount===AEDIT).length;
+function delAcct(){const n=DB.movs.filter(m=>m.account===AEDIT||m.toAccount===AEDIT||m.bsAcct===AEDIT).length;
   if(n){alert(`Esta cuenta tiene ${n} movimientos. Elimínalos o muévelos primero.`);return;}
   if(!confirm('¿Eliminar esta cuenta?'))return;DB.accounts=DB.accounts.filter(a=>a.id!==AEDIT);closeModal('acctModal');save();}
 
@@ -2008,7 +2014,7 @@ document.querySelectorAll('.overlay').forEach(o=>{new MutationObserver(syncLock)
 document.querySelectorAll('.field').forEach(f=>{const l=f.querySelector('label'),i=f.querySelector('input,select,textarea');if(l&&i&&i.id&&!l.htmlFor)l.htmlFor=i.id;});
 Object.entries({fType:'Filtrar por tipo',fOwner:'Filtrar por titular',fAcct:'Filtrar por cuenta'}).forEach(([id,t])=>{const e=document.getElementById(id);if(e&&!e.getAttribute('aria-label'))e.setAttribute('aria-label',t);});
 /* ===== Aviso de versión nueva ===== */
-const BUILD='2026-12-19d',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
+const BUILD='2026-12-19e',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
 async function checkUpdate(){if(Date.now()-UPD_AT<10*60000)return;UPD_AT=Date.now();
   try{const t=await (await fetch(APP_URL+'index.html?t='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);
     if(m&&m[1]!==BUILD&&!$('#updBar')){const b=document.createElement('div');b.id='updBar';b.className='updbar';
@@ -2169,6 +2175,7 @@ function fxShare(){const info=fxShareInfo();if(!info){toast('Escribe un monto pr
   else if(navigator.share)navigator.share({text:info.text}).catch(fail);
   else{fxCopyText(info.text);if(file){const l=document.createElement('a');l.href=URL.createObjectURL(file);l.download=file.name;document.body.appendChild(l);l.click();setTimeout(()=>URL.revokeObjectURL(l.href),4000);}}}
 function fxUseToday(){const r=fxBs();if(!(r>0))return;if(!FX.date){setTodayRate(r);return;}DB.rates[FX.date]=r8(r);save();toast('Tasa guardada','Bs '+fmtRate(r)+' · '+fxDayLbl(FX.date));}
+['#fxA','#fxB'].forEach(id=>{const el=$(id),end=()=>setTimeout(()=>{try{const n=el.value.length;if(el.selectionStart===el.selectionEnd&&el.selectionStart<n)el.setSelectionRange(n,n);}catch(e){}},0);el.addEventListener('focus',()=>{el._f=1;end();});el.addEventListener('click',()=>{if(el._f){el._f=0;end();}});el.addEventListener('blur',()=>el._f=0);});
 $('#fxA').addEventListener('input',()=>{FX.last='a';fxCalc();});$('#fxB').addEventListener('input',()=>{FX.last='b';fxCalc();});
 $('#fxFrom').addEventListener('change',()=>fxSelChange('from'));
 $('#fxTo').addEventListener('change',()=>fxSelChange('to'));
