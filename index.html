@@ -702,7 +702,7 @@ body.no-friend .qrow .qa{flex:1 0 64px}
 .hgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .hi{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--surface)}
 .hi .c{flex:0 0 32px;height:32px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:15px}
-.hi b{display:block;font-size:14px}.hi small{display:block;font-size:12.5px;color:var(--ink-2);line-height:1.35;margin-top:2px}
+.hi>div>b{display:block;font-size:14px}.hi small b{display:inline;font-size:inherit;font-weight:800;color:var(--ink)}.hi small{display:block;font-size:12.5px;color:var(--ink-2);line-height:1.35;margin-top:2px}
 .hex{background:#fff8e4;border:1px solid #f3dc9a;border-radius:14px;padding:10px 12px;font-size:13px;margin-top:10px;line-height:1.4}
 .hl{margin:0;padding-left:18px;display:grid;gap:7px;font-size:14px;line-height:1.4;color:var(--ink-2)}.hl b{color:var(--ink)}
 .hl .sem{font-size:11px;padding:2px 8px;margin-right:4px}
@@ -2019,7 +2019,7 @@ document.querySelectorAll('.overlay').forEach(o=>{new MutationObserver(syncLock)
 document.querySelectorAll('.field').forEach(f=>{const l=f.querySelector('label'),i=f.querySelector('input,select,textarea');if(l&&i&&i.id&&!l.htmlFor)l.htmlFor=i.id;});
 Object.entries({fType:'Filtrar por tipo',fOwner:'Filtrar por titular',fAcct:'Filtrar por cuenta'}).forEach(([id,t])=>{const e=document.getElementById(id);if(e&&!e.getAttribute('aria-label'))e.setAttribute('aria-label',t);});
 /* ===== Aviso de versión nueva ===== */
-const BUILD='2026-12-19f',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
+const BUILD='2026-12-19g',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
 async function checkUpdate(){if(Date.now()-UPD_AT<10*60000)return;UPD_AT=Date.now();
   try{const t=await (await fetch(APP_URL+'index.html?t='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);
     if(m&&m[1]!==BUILD&&!$('#updBar')){const b=document.createElement('div');b.id='updBar';b.className='updbar';
