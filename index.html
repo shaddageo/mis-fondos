@@ -716,6 +716,8 @@ table.prev tr.dup td{background:#fff4f4}table.prev tr.dup td:first-child{box-sha
 .pk:hover{border-color:var(--blue,#2456c9)}.pk:active{transform:scale(.97)}
 .pk .c{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:20px;margin-bottom:4px}.pk .c .i{width:20px;height:20px}
 .pk b{font-size:15px}.pk small{font-size:12.5px;color:var(--ink-2);line-height:1.3}
+.lgswitch{text-align:center;margin:14px 0 0;font-size:14px;color:var(--ink-2)}.lgswitch .link{font-weight:800;font-size:14px}
+.lgok{background:#e8f7ef;border:1px solid #b9e6cc;color:#0d6b3c;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:10px;line-height:1.4}
 .fxdright{display:flex;align-items:center;gap:10px}
 .fxrefresh{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;color:var(--blue,#2456c9);cursor:pointer}
 .fxrefresh svg{width:16px;height:16px}.fxrefresh.busy svg{animation:fxspin .8s linear infinite}.fxrefresh:disabled{opacity:.7}
@@ -969,12 +971,14 @@ comisión 30
 <div class="splash" id="splash"><div class="lbg" aria-hidden="true"><i></i><i></i><i></i><b></b><b></b></div><div class="slogo"><i></i><i></i><i></i></div><h1>Mis Fondos</h1><p>Tu dinero, claro y en orden</p><div class="spin"></div></div>
 <div class="login" id="login"><div class="lbg" aria-hidden="true"><i></i><i></i><i></i><b></b><b></b></div><div class="lstrip" aria-hidden="true"></div>
   <div class="brandtop"><div class="slogo"><i></i><i></i><i></i></div><h1>Mis Fondos</h1><p>Tu dinero, claro y en orden</p></div>
-  <form class="box" onsubmit="event.preventDefault();doLogin()">
-  <h2>Bienvenido 👋</h2><p>Entra con tu correo y contraseña</p>
+  <form class="box" id="lgForm" onsubmit="event.preventDefault();LG_MODE==='up'?doSignup():doLogin()">
+  <h2 id="lgTitle">Bienvenido 👋</h2><p id="lgSub">Entra con tu correo y contraseña</p>
   <div class="field"><label>Correo</label><input type="email" id="lgEmail" autocomplete="username" inputmode="email" autocapitalize="off" placeholder="tucorreo@ejemplo.com" required></div>
   <div class="field"><label>Contraseña</label><div class="pwwrap"><input type="password" id="lgPass" autocomplete="current-password" placeholder="••••••••" required><button type="button" onclick="const i=$('#lgPass');i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'Ver':'Ocultar'">Ver</button></div></div>
-  <div class="err" id="lgErr"></div>
+  <div class="field hidden" id="lgPass2Wrap"><label>Repite la contraseña</label><input type="password" id="lgPass2" autocomplete="new-password" placeholder="••••••••"></div>
+  <div class="err" id="lgErr"></div><div class="lgok hidden" id="lgOk"></div>
   <button class="btn primary" style="width:100%;padding:15px;font-size:16px" id="lgBtn">Entrar</button>
+  <p class="lgswitch"><span id="lgAsk">¿No tienes cuenta?</span> <button type="button" class="link" id="lgToggle" onclick="setLgMode(LG_MODE==='up'?'in':'up')">Crear cuenta</button></p>
   <div class="secure">🔒 Conexión segura · solo tú ves tus datos</div>
 </form></div>
 
@@ -2003,7 +2007,7 @@ document.querySelectorAll('.overlay').forEach(o=>{new MutationObserver(syncLock)
 document.querySelectorAll('.field').forEach(f=>{const l=f.querySelector('label'),i=f.querySelector('input,select,textarea');if(l&&i&&i.id&&!l.htmlFor)l.htmlFor=i.id;});
 Object.entries({fType:'Filtrar por tipo',fOwner:'Filtrar por titular',fAcct:'Filtrar por cuenta'}).forEach(([id,t])=>{const e=document.getElementById(id);if(e&&!e.getAttribute('aria-label'))e.setAttribute('aria-label',t);});
 /* ===== Aviso de versión nueva ===== */
-const BUILD='2026-12-19b',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
+const BUILD='2026-12-19c',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
 async function checkUpdate(){if(Date.now()-UPD_AT<10*60000)return;UPD_AT=Date.now();
   try{const t=await (await fetch(APP_URL+'index.html?t='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);
     if(m&&m[1]!==BUILD&&!$('#updBar')){const b=document.createElement('div');b.id='updBar';b.className='updbar';
@@ -2218,6 +2222,21 @@ async function pull(full){if(!CLOUD||!USER)return;if(DIRTY||PUSHING){await push(
     DB=fromRecords(Object.entries(base).map(([k,data])=>{const[kind,id]=splitKey(k);return{kind,id,data:JSON.parse(JSON.stringify(data))};}));
     SNAP=snapOf(DB);persistLocal();renderAll();}
   catch(e){console.warn('pull',e);setSync('err','Sin conexión');}}
+let LG_MODE='in';
+function setLgMode(m){LG_MODE=m;const up=m==='up';$('#lgTitle').textContent=up?'Crea tu cuenta ✨':'Bienvenido 👋';$('#lgSub').textContent=up?'Solo necesitas un correo y una contraseña':'Entra con tu correo y contraseña';
+  $('#lgPass2Wrap').classList.toggle('hidden',!up);$('#lgPass').autocomplete=up?'new-password':'current-password';$('#lgPass').minLength=up?8:0;$('#lgPass').placeholder=up?'Mínimo 8 caracteres':'••••••••';
+  $('#lgBtn').textContent=up?'Crear cuenta':'Entrar';$('#lgAsk').textContent=up?'¿Ya tienes cuenta?':'¿No tienes cuenta?';$('#lgToggle').textContent=up?'Entrar':'Crear cuenta';$('#lgErr').textContent='';$('#lgOk').classList.add('hidden');}
+async function doSignup(){if(!CLOUD)return;const email=$('#lgEmail').value.trim(),pw=$('#lgPass').value,pw2=$('#lgPass2').value,err=$('#lgErr'),ok=$('#lgOk');err.textContent='';ok.classList.add('hidden');
+  if(pw.length<8){err.textContent='La contraseña debe tener al menos 8 caracteres';return;}
+  if(pw!==pw2){err.textContent='Las contraseñas no coinciden';return;}
+  const btn=$('#lgBtn');btn.disabled=true;btn.textContent='Creando…';
+  try{const{data,error}=await CLOUD.auth.signUp({email,password:pw,options:{emailRedirectTo:APP_URL}});
+    if(error){const m=error.message||'';err.textContent=/not allowed|disabled/i.test(m)?'Por ahora no se pueden crear cuentas nuevas. Avísale a quien te compartió la app.':/already|registered|exists/i.test(m)?'Ese correo ya tiene una cuenta. Toca “Entrar”.':/password/i.test(m)?'Esa contraseña es muy débil. Usa al menos 8 caracteres con letras y números.':/rate|too many/i.test(m)?'Muchos intentos seguidos. Espera unos minutos.':'No se pudo crear la cuenta: '+m;return;}
+    $('#lgPass').value='';$('#lgPass2').value='';
+    if(data.session){toast('¡Cuenta creada!','Bienvenido a Mis Fondos');setLgMode('in');onLogin(data.user,true);}
+    else{setLgMode('in');ok.innerHTML='📩 Te enviamos un correo a <b>'+esc(email)+'</b>. Ábrelo, confirma tu cuenta y luego entra aquí.';ok.classList.remove('hidden');}}
+  catch(e){err.textContent='Sin conexión a internet';}
+  finally{btn.disabled=false;btn.textContent=LG_MODE==='up'?'Crear cuenta':'Entrar';}}
 function showLogin(msg){$('#login').classList.add('open');setChrome(true);hideSplash();$('#lgErr').textContent=msg||'';setSync('err','Sin sesión');}
 async function doLogin(){if(!CLOUD)return;const btn=$('#lgBtn');btn.disabled=true;btn.textContent='Entrando…';$('#lgErr').textContent='';
   try{const{data,error}=await CLOUD.auth.signInWithPassword({email:$('#lgEmail').value.trim(),password:$('#lgPass').value});
@@ -2225,14 +2244,14 @@ async function doLogin(){if(!CLOUD)return;const btn=$('#lgBtn');btn.disabled=tru
     $('#lgPass').value='';onLogin(data.user);}
   catch(e){$('#lgErr').textContent='Sin conexión a internet';}
   finally{btn.disabled=false;btn.textContent='Entrar';}}
-function onLogin(user){USER=user;$('#login').classList.remove('open');setChrome(false);hideSplash();
+function onLogin(user,isNew){USER=user;$('#login').classList.remove('open');setChrome(false);hideSplash();DB=freshDB();SNAP={};DIRTY=false;LAST_TS=null;LAST_FULL=0;
   try{const c=JSON.parse(STORE.getItem(cacheKey()));if(c&&c.DB){DB=migrate(c.DB);LAST_TS=c.lastTs||null;LAST_FULL=c.lastFull||0;SNAP=c.SNAP||{};DIRTY=!!c.dirty;}}catch(e){}
-  renderAll();pull();}
+  renderAll();pull();if(isNew)setTimeout(()=>openHelp(),700);}
 async function logout(){if(DIRTY&&!confirm('Hay cambios que aún no se han subido a la nube. ¿Cerrar sesión igual?'))return;
   try{await CLOUD.auth.signOut();}catch(e){}USER=null;DB=freshDB();SNAP={};DIRTY=false;renderAll();showLogin();}
 function syncNow(){if(CLOUD&&USER)pull(true);}
 async function startCloud(client){CLOUD=client;DB=freshDB();renderAll();setSync('busy','Conectando…');
-  CLOUD.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&USER){USER=null;showLogin('Tu sesión se cerró. Vuelve a entrar.');}});
+  CLOUD.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&USER){USER=null;DB=freshDB();SNAP={};DIRTY=false;renderAll();showLogin('Tu sesión se cerró. Vuelve a entrar.');}});
   try{const{data:{session}}=await CLOUD.auth.getSession();if(session)onLogin(session.user);else showLogin();}catch(e){showLogin('Sin conexión a internet');}}
 addEventListener('online',()=>{if(CLOUD&&USER)pull();});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&CLOUD&&USER)pull();});
