@@ -1349,12 +1349,16 @@ function renderCambio(){renderAvail(true);
 function renderFlow(pm){
   const sum=t=>pm.filter(m=>m.type===t).reduce((s,m)=>s+usdOf(m),0),cnt=t=>pm.filter(m=>m.type===t).length;
   const i=sum('entrada'),o=sum('salida'),c=pm.reduce((s,m)=>s+earningOf(m),0),cc=pm.filter(m=>earningOf(m)>0).length;
+  const own=pm.filter(m=>m.type==='traspaso'&&m.toOwner&&m.toOwner!==m.owner),toMe=own.filter(m=>m.owner!=='yo'&&m.toOwner==='yo'),toFr=own.filter(m=>m.owner==='yo'&&m.toOwner!=='yo');
+  const pasa=toMe.reduce((s,m)=>s+usdOf(m),0),dev=toFr.reduce((s,m)=>s+usdOf(m),0),net=i-o-c-pasa+dev;
   const rl={month:'Este mes','30':'Últimos 30 días','90':'Últimos 90 días',year:'Este año',all:'Desde el inicio'}[RANGE];
   $('#flowCard').innerHTML=`<h2>Flujo del período</h2><p class="hint">${rl}</p>
    <div class="row"><div class="ic" style="background:var(--t-green);color:var(--ink-pos)">${icon('down')}</div><div class="t">Recibido<small>${cnt('entrada')} entradas</small></div><div class="v pos">▲ ${fmt(i)}</div></div>
    <div class="row"><div class="ic" style="background:var(--t-red);color:var(--ink-neg)">${icon('up')}</div><div class="t">Entregado<small>${cnt('salida')} salidas</small></div><div class="v neg">▼ ${fmt(o)}</div></div>
    <div class="row"><div class="ic" style="background:var(--t-gold);color:var(--gold-ink)">${icon('pct')}</div><div class="t">Tus comisiones<small>${cc} cobradas</small></div><div class="v pos">${fmt(c)}</div></div>
-   <div class="netbox"><span class="muted" style="font-weight:700">Neto (entra − sale)</span><b class="${i-o<0?'neg':'pos'}">${i-o<0?'▼':'▲'} ${fmt(i-o)}</b></div>`;
+   ${toMe.length?`<div class="row"><div class="ic" style="background:var(--t-blue);color:#1d4fb8">${icon('swap')}</div><div class="t">Pasado a tu dinero<small>${toMe.length} traspaso${toMe.length>1?'s':''}</small></div><div class="v neg">▼ ${fmt(pasa)}</div></div>`:''}
+   ${toFr.length?`<div class="row"><div class="ic" style="background:var(--t-blue);color:#1d4fb8">${icon('swap')}</div><div class="t">Pasado al amigo<small>${toFr.length} traspaso${toFr.length>1?'s':''}</small></div><div class="v pos">▲ ${fmt(dev)}</div></div>`:''}
+   <div class="netbox"><span class="muted" style="font-weight:700" title="Recibido − entregado − comisiones − pasado a ti">Neto del amigo</span><b style="white-space:nowrap" class="${net<0?'neg':'pos'}">${net<0?'▼':'▲'} ${fmt(Math.abs(net))}</b></div>`;
 }
 
 /* Ganancias */
@@ -2019,7 +2023,7 @@ document.querySelectorAll('.overlay').forEach(o=>{new MutationObserver(syncLock)
 document.querySelectorAll('.field').forEach(f=>{const l=f.querySelector('label'),i=f.querySelector('input,select,textarea');if(l&&i&&i.id&&!l.htmlFor)l.htmlFor=i.id;});
 Object.entries({fType:'Filtrar por tipo',fOwner:'Filtrar por titular',fAcct:'Filtrar por cuenta'}).forEach(([id,t])=>{const e=document.getElementById(id);if(e&&!e.getAttribute('aria-label'))e.setAttribute('aria-label',t);});
 /* ===== Aviso de versión nueva ===== */
-const BUILD='2026-12-19g',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
+const BUILD='2026-12-19h',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
 async function checkUpdate(){if(Date.now()-UPD_AT<10*60000)return;UPD_AT=Date.now();
   try{const t=await (await fetch(APP_URL+'index.html?t='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);
     if(m&&m[1]!==BUILD&&!$('#updBar')){const b=document.createElement('div');b.id='updBar';b.className='updbar';
