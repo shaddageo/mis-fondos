@@ -1070,6 +1070,11 @@ comisión 30
       <li><b>Finanzas:</b> lo que tienes para gastar, y tus gastos e ingresos del mes (empresa o personal).</li>
       <li><b>Configuración:</b> tu nombre, la tasa, las categorías, la comisión y el modo amigo.</li>
     </ul>
+    <h4>🛠️ Ajústala a tu gusto</h4>
+    <div class="hgrid">
+      <div class="hi"><span class="c" style="background:var(--t-gold);color:var(--gold-ink)">🤝</span><div><b>¿No manejas dinero de un amigo?</b><small>Ve a <b>Configuración → Tu nombre</b> y apaga <b>“Manejo dinero de un amigo”</b>. Se esconden Recibí, Entregué y Comisión, sin borrar nada. Puedes volver a encenderlo cuando quieras.</small></div></div>
+      <div class="hi"><span class="c" style="background:var(--t-pink);color:#a3307f">🏷️</span><div><b>Tus tipos de gastos e ingresos</b><small>En <b>Configuración → Categorías y presupuestos</b> puedes cambiarles el nombre o el emoji, agregar nuevos, quitar los que no uses y ponerle un tope al mes a cada gasto.</small></div></div>
+    </div>
     <h4>⬆️ Los botones de arriba</h4>
     <ul class="hl">
       <li><b>Cambio:</b> calculadora de tasas (BCV, paralelo, USDT, euro, pesos, soles). Puedes compartir el resultado.</li>
@@ -1998,7 +2003,7 @@ document.querySelectorAll('.overlay').forEach(o=>{new MutationObserver(syncLock)
 document.querySelectorAll('.field').forEach(f=>{const l=f.querySelector('label'),i=f.querySelector('input,select,textarea');if(l&&i&&i.id&&!l.htmlFor)l.htmlFor=i.id;});
 Object.entries({fType:'Filtrar por tipo',fOwner:'Filtrar por titular',fAcct:'Filtrar por cuenta'}).forEach(([id,t])=>{const e=document.getElementById(id);if(e&&!e.getAttribute('aria-label'))e.setAttribute('aria-label',t);});
 /* ===== Aviso de versión nueva ===== */
-const BUILD='2026-12-19a',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
+const BUILD='2026-12-19b',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
 async function checkUpdate(){if(Date.now()-UPD_AT<10*60000)return;UPD_AT=Date.now();
   try{const t=await (await fetch(APP_URL+'index.html?t='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);
     if(m&&m[1]!==BUILD&&!$('#updBar')){const b=document.createElement('div');b.id='updBar';b.className='updbar';
