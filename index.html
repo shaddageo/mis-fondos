@@ -710,6 +710,12 @@ body.no-friend .qrow .qa{flex:1 0 64px}
 .dupnote{margin:0 0 12px;background:#fff8e4;border:1px solid #f3dc9a;border-radius:14px;padding:10px 12px;font-size:13px}
 table.prev tr.dup td{background:#fff4f4}table.prev tr.dup td:first-child{box-shadow:inset 3px 0 0 #e5484d}
 .dupbadge{display:inline-block;font-size:11px;font-weight:800;color:#b4232a;background:#fde8e8;border-radius:999px;padding:2px 8px;margin:0 0 4px}
+.hero.tappable{cursor:pointer;transition:transform .15s ease}.hero.tappable:active{transform:scale(.99)}
+.pickgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pk{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:14px;font:inherit;color:var(--ink);cursor:pointer;transition:transform .12s ease,border-color .12s}
+.pk:hover{border-color:var(--blue,#2456c9)}.pk:active{transform:scale(.97)}
+.pk .c{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:20px;margin-bottom:4px}.pk .c .i{width:20px;height:20px}
+.pk b{font-size:15px}.pk small{font-size:12.5px;color:var(--ink-2);line-height:1.3}
 .fxdright{display:flex;align-items:center;gap:10px}
 .fxrefresh{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;color:var(--blue,#2456c9);cursor:pointer}
 .fxrefresh svg{width:16px;height:16px}.fxrefresh.busy svg{animation:fxspin .8s linear infinite}.fxrefresh:disabled{opacity:.7}
@@ -768,7 +774,7 @@ table.prev tr.dup td{background:#fff4f4}table.prev tr.dup td:first-child{box-sha
   <!-- ============ INICIO ============ -->
   <section id="tab-home">
     <div class="grid3">
-      <div class="hero span2">
+      <div class="hero span2 tappable" role="button" tabindex="0" aria-label="Ver tus cuentas" onclick="if(!event.target.closest('button'))showTab('accts')" onkeydown="if(event.key==='Enter')showTab('accts')">
         <div class="date" id="heroDate"></div>
         <h1 id="heroHello">¡Hola!</h1>
         <div class="sub">Así va tu dinero hoy</div>
@@ -953,7 +959,7 @@ comisión 30
 <nav class="bottom" id="nav">
   <button data-tab="home" class="on"><svg class="i"><use href="#i-home"/></svg>Inicio</button>
   <button data-tab="movs"><svg class="i"><use href="#i-list"/></svg>Movimientos</button>
-  <button class="plus" onclick="openMov()" title="Nuevo movimiento"><svg class="i"><use href="#i-plus"/></svg></button>
+  <button class="plus" onclick="openPick()" title="Nuevo movimiento"><svg class="i"><use href="#i-plus"/></svg></button>
   <button data-tab="accts"><svg class="i"><use href="#i-bank"/></svg>Cuentas</button>
   <button data-tab="fin"><svg class="i"><use href="#i-pie"/></svg>Finanzas</button>
   <button data-tab="cfg"><svg class="i"><use href="#i-gear"/></svg>Configuración</button>
@@ -1029,6 +1035,19 @@ comisión 30
 </div>
 
 <!-- Modal cuenta -->
+<div class="overlay" id="pickModal" onclick="if(event.target===this)closeModal('pickModal')">
+  <div class="modal"><div class="grab"></div><div class="mhead"><h3>¿Qué quieres anotar?</h3><button class="xbtn" type="button" onclick="closeModal('pickModal')" aria-label="Cerrar">×</button></div><div class="mbody">
+    <div class="pickgrid">
+      <button type="button" class="pk fr-only" onclick="pickMov('entrada')"><span class="c" style="background:var(--t-green);color:var(--ink-pos)"><svg class="i"><use href="#i-down"/></svg></span><b>Recibí</b><small>Me llegó dinero de un cliente del amigo</small></button>
+      <button type="button" class="pk fr-only" onclick="pickMov('salida')"><span class="c" style="background:var(--t-red);color:var(--ink-neg)"><svg class="i"><use href="#i-up"/></svg></span><b>Entregué</b><small>Le pasé dinero al amigo</small></button>
+      <button type="button" class="pk" onclick="pickMov('gasto','empresa')"><span class="c" style="background:var(--t-pink);color:#a3307f">🏢</span><b>Gasto de la empresa</b><small>Algo que pagó el negocio</small></button>
+      <button type="button" class="pk" onclick="pickMov('gasto','personal')"><span class="c" style="background:var(--t-pink);color:#a3307f">🏠</span><b>Gasto personal</b><small>Algo que pagué para mí o la casa</small></button>
+      <button type="button" class="pk" onclick="pickMov('ingreso','empresa')"><span class="c" style="background:var(--t-navy);color:var(--navy)">🏢</span><b>Ingreso de la empresa</b><small>Ventas o servicios del negocio</small></button>
+      <button type="button" class="pk" onclick="pickMov('ingreso','personal')"><span class="c" style="background:var(--t-navy);color:var(--navy)">🏠</span><b>Ingreso personal</b><small>Dinero mío que entró</small></button>
+      <button type="button" class="pk" onclick="pickMov('traspaso')"><span class="c" style="background:var(--t-blue);color:#1d4fb8"><svg class="i"><use href="#i-swap"/></svg></span><b>Traspaso</b><small>Mover dinero entre mis cuentas</small></button>
+    </div>
+  </div></div>
+</div>
 <div class="overlay" id="helpModal" onclick="if(event.target===this)closeModal('helpModal')">
   <div class="modal"><div class="grab"></div><div class="mhead"><h3>❓ ¿Cómo funciona?</h3><button class="xbtn" type="button" onclick="closeModal('helpModal')" aria-label="Cerrar">×</button></div><div class="mbody help">
     <p class="hlead">Anota cada vez que entra o sale dinero, y la app te dice cuánto tienes, dónde y de quién es.</p>
@@ -1577,7 +1596,7 @@ function checkWarn(){updBalInfo();const w=$('#mWarn');w.classList.add('hidden');
   if(MTYPE!=='entrada'&&MTYPE!=='ingreso'){const b=balances(),acc=$('#mAcct').value,own=MTYPE==='gasto'?'yo':$('#mOwner').value;let have=b[acc]?.[own]||0;
     if(EDIT){const old=DB.movs.find(m=>m.id===EDIT);effects(old).forEach(e=>{if(e.acc===acc&&e.owner===own)have-=e.d;});}
     const a=(mAmt()||0)+(MTYPE==='salida'?curFee():0);if(a>have+0.005){w.textContent=`🔴 Ojo: en ${acctName(acc)} solo hay ${fmtCur(have,acctCur(acc))} de ${own==='yo'?'tu dinero':ownerName(own)}. Puedes guardarlo igual (quedará en negativo = adelanto).`;w.classList.remove('hidden');}}}
-function openMov(id,type){EDIT=id||null;const m=id?DB.movs.find(x=>x.id===id):null;
+function openMov(id,type,scope){EDIT=id||null;const m=id?DB.movs.find(x=>x.id===id):null;
   if(!DB.accounts.length){alert('Primero agrega una cuenta.');showTab('accts');return;}
   const accs=DB.accounts.map(a=>({v:a.id,l:a.name})),owns=DB.owners.map(o=>({v:o.id,l:o.id==='yo'?ownerName('yo')+' (tú)':o.name}));
   fillSelect($('#mAcct'),accs);fillSelect($('#mToAcct'),accs);fillSelect($('#mOwner'),owns);fillSelect($('#mToOwner'),owns);
@@ -1589,7 +1608,7 @@ function openMov(id,type){EDIT=id||null;const m=id?DB.movs.find(x=>x.id===id):nu
   $('#mToOwner').value=m?.toOwner||(DB.owners.find(o=>o.id==='yo')||DB.owners[0]).id;
   if(!FM()&&!m)$('#mOwner').value='yo';
   if(m?.method)$('#mMethod').value=m.method;$('#mParty').value=m?.party||'';$('#mRate').value=m?.rate||'';$('#mNote').value=m?.note||'';
-  FSCOPE=m?.scope||(type==='gasto'||type==='ingreso'?(FIN_SCOPE||'empresa'):'empresa');if(MTYPE==='gasto'||MTYPE==='ingreso')fillCats(m?.cat);$('#mFinParty').value=(m&&(m.type==='gasto'||m.type==='ingreso'))?m.party||'':'';
+  FSCOPE=m?.scope||scope||(type==='gasto'||type==='ingreso'?(FIN_SCOPE||'empresa'):'empresa');if(MTYPE==='gasto'||MTYPE==='ingreso')fillCats(m?.cat);$('#mFinParty').value=(m&&(m.type==='gasto'||m.type==='ingreso'))?m.party||'':'';
   TOAMT_MANUAL=!!(m&&m.toAmount!=null);$('#mToAmt').value=m?.toAmount??'';
   updBs();initFee(m);$('#movModal').classList.add('open');if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>$('#mAmount').focus(),60);}
 function closeModal(id){const o=$('#'+id);if(!o.classList.contains('open')||o.classList.contains('closing'))return;
@@ -1927,7 +1946,7 @@ async function fetchRates(){const get=u=>{const c=new AbortController();const t=
   if(!ok)return null;L._at=Date.now();LIVE=L;try{localStorage.setItem('mf_fx',JSON.stringify(L));}catch(e){}try{fxSnap();}catch(e){}return LIVE;}
 async function autoRate(force){if(!force&&CLOUD&&(!USER||!PULLED))return;if(!force&&Date.now()-RATE_TRY<60000&&LIVE)return;RATE_TRY=Date.now();const t=todayISO();
   const L=await fetchRates();if(TAB==='cfg')renderRateCfg();if(TAB==='home'||TAB==='fin')try{renderAll();}catch(e){}
-  if($('#fxModal').classList.contains('open'))renderFx();if(force&&CLOUD&&(!USER||!PULLED))return L;if(!L||DB.rateSrc==='manual'||!L[DB.rateSrc])return;if(DB.rates[t]&&DB.rateAuto!==t&&DB.rateAuto!==undefined)return;const v=r8(L[DB.rateSrc||'oficial']?.v||0);if(v>0&&DB.rates[t]!==v){DB.rates[t]=v;DB.rateAuto=t;save();}return L;}
+  if($('#fxModal').classList.contains('open'))renderFx();if(force&&CLOUD&&(!USER||!PULLED))return L;if(!L||DB.rateSrc==='manual'||!L[DB.rateSrc])return L;if(DB.rates[t]&&DB.rateAuto!==t&&DB.rateAuto!==undefined)return L;const v=r8(L[DB.rateSrc||'oficial']?.v||0);if(v>0&&DB.rates[t]!==v){DB.rates[t]=v;DB.rateAuto=t;save();}return L;}
 setInterval(()=>{if(document.visibilityState==='visible')autoRate();},30*60000);
 function setTodayRate(v){v=parseFloat(v??$('#rateToday').value);if(!(v>0)){alert('Escribe una tasa válida');return;}DB.rates[todayISO()]=r8(v);DB.rateAuto=null;save();toast('Tasa de hoy guardada','Bs '+fmtRate(v)+' por $');}
 function delRate(k){if(!confirm('¿Borrar la tasa del '+fDate(k)+'?'))return;delete DB.rates[k];save();}
@@ -1979,7 +1998,7 @@ document.querySelectorAll('.overlay').forEach(o=>{new MutationObserver(syncLock)
 document.querySelectorAll('.field').forEach(f=>{const l=f.querySelector('label'),i=f.querySelector('input,select,textarea');if(l&&i&&i.id&&!l.htmlFor)l.htmlFor=i.id;});
 Object.entries({fType:'Filtrar por tipo',fOwner:'Filtrar por titular',fAcct:'Filtrar por cuenta'}).forEach(([id,t])=>{const e=document.getElementById(id);if(e&&!e.getAttribute('aria-label'))e.setAttribute('aria-label',t);});
 /* ===== Aviso de versión nueva ===== */
-const BUILD='2026-12-18d',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
+const BUILD='2026-12-19a',APP_URL='https://shaddageo.github.io/mis-fondos/';let UPD_AT=0;
 async function checkUpdate(){if(Date.now()-UPD_AT<10*60000)return;UPD_AT=Date.now();
   try{const t=await (await fetch(APP_URL+'index.html?t='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);
     if(m&&m[1]!==BUILD&&!$('#updBar')){const b=document.createElement('div');b.id='updBar';b.className='updbar';
@@ -2089,6 +2108,10 @@ async function fxRefresh(){const b=$('#fxRefresh');if(b.disabled)return;b.disabl
     if(L)toast('Tasas actualizadas','Ya tienes los valores más recientes');
     else toast('No se pudo actualizar',navigator.onLine===false?'Parece que no hay internet':'Las páginas de tasas no respondieron. Intenta en un momento');}
   finally{b.disabled=false;b.classList.remove('busy');}}
+function openPick(){if(!DB.accounts.length){alert('Primero agrega una cuenta.');showTab('accts');return;}$('#pickModal').classList.add('open');}
+function pickMov(t,sc){closeModal('pickModal');setTimeout(()=>openMov(null,t,sc),260);}
+function openHelp(){$('#helpModal').classList.add('open');$('#helpModal .mbody').scrollTop=0;try{localStorage.setItem('mf_help','1');}catch(e){}$('#helpBtn').classList.remove('new');}
+try{if(!localStorage.getItem('mf_help'))setTimeout(()=>$('#helpBtn')?.classList.add('new'),0);}catch(e){}
 function fxSwap(){const f=FX.from;FX.from=FX.to;FX.to=f;fxSyncSel();const a=$('#fxA').value,b=$('#fxB').value;$('#fxA').value=b;$('#fxB').value=a;FX.last=FX.last==='a'?'b':'a';
   const sw=$('.fxswap');sw.classList.remove('spin');void sw.offsetWidth;sw.classList.add('spin');fxCalc();}
 function fxCopy(){const A=$('#fxA').value,B=$('#fxB').value;if(!A||!B){toast('Escribe un monto primero');return;}
